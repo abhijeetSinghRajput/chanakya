@@ -80,12 +80,12 @@ enum MobilityPiece { MOB_ROOK = 2, MOB_KNIGHT = 3, MOB_BISHOP = 4, MOB_QUEEN = 5
 
 typedef unsigned long long U64;
 
-enum
+ enum
 {
-    CASTLE_WK = 8,
-    CASTLE_WQ = 4,
-    CASTLE_BK = 2,
-    CASTLE_BQ = 1
+    CASTLE_WK = 0b0001,  // white kingside
+    CASTLE_WQ = 0b0010,  // white queenside
+    CASTLE_BK = 0b0100,  // black kingside
+    CASTLE_BQ = 0b1000   // black queenside
 };
 
 enum
