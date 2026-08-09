@@ -77,7 +77,7 @@ int searchPosition()
             lineStr += moveStr(move) + ' ';
         }
 
-        std::cout 
+        std::cout
             << std::fixed << std::setprecision(2)
             << "info score "
             << " cp "       << bestScore 
@@ -85,7 +85,7 @@ int searchPosition()
             << " ordering " << ordering
             << " nodes "    << searchController->nodes 
             << " time "     << getCurrTime() - searchController->startTime
-            << " pv "      << lineStr
+            << " pv "       << lineStr
             << std::endl;
     }
     std::cout << "bestmove " << moveStr(bestMove) << std::endl;
@@ -132,10 +132,6 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
             if (score > MATE)       score -= searchController->ply;
             else if (score < -MATE) score += searchController->ply;
 
-            if (score > MATE)
-                score -= searchController->ply;
-            else if (score < -MATE)
-                score += searchController->ply;
             if (extract_flag(ttEntry->smp_data) == AlphaFlag && score <= alpha)
                 return alpha;
             if (extract_flag(ttEntry->smp_data) == BetaFlag && score >= beta)
@@ -203,7 +199,7 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
                 if (legalMoves == 1)
                     searchController->fhf++;
                 searchController->fh++;
-                if (!(move & CAPTURE_FLAG))
+                if (!(move::getCapturedPiece(move) != 0))
                 {
                     searchController->killers[searchController->ply][1] = searchController->killers[searchController->ply][0];
                     searchController->killers[searchController->ply][0] = move;
@@ -213,10 +209,10 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
                 return beta;
             }
             alpha = score;
-            if (!(move & CAPTURE_FLAG))
+            if (!(move::getCapturedPiece(move) != 0))
             {
-                int piece = board->pieces[moveFrom(move)];
-                int toSq = moveTo(move);
+                int piece = board->pieces[move::getFrom(move)];
+                int toSq = move::getTo(move);
                 searchController->history[piece][toSq] += depth * depth;
             }
         }
@@ -284,9 +280,9 @@ int quiescence(int alpha, int beta)
         const int move = list.moves[i].move;
 
         // quiescence: only search noisy moves
-        bool isNoisy = (move & CAPTURE_FLAG) || (move & EN_PASSANT_FLAG) || (move & PROMOTION_FLAG);
-        if (!isNoisy) continue;
-
+        bool isNoisy = (move::getCapturedPiece(move) != 0) || (move & move::EN_PASSANT_FLAG) || (move::getPromotionPiece(move) != 0);
+        if (!isNoisy)
+            continue;
 
         if (makeMove(move) == false)
             continue;

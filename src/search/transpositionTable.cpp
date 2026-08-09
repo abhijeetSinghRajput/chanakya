@@ -50,16 +50,16 @@ void TranspositionTable::clear()
 
 void TranspositionTable::add(U64 positionKey, int move, int score, int flag, int depth)
 {
-    if (score > MATE)  score += searchController->ply;
-    if (score < -MATE) score -= searchController->ply;
+    if (score > MATE)       score += searchController->ply;
+    else if (score < -MATE) score -= searchController->ply;
 
     size_t index = positionKey & sizeMask;
 
-    U64 smp_data = pack_tableData(score, depth, flag, move);
-    U64 smp_key = positionKey ^ smp_data;
+        U64 smp_data = pack_tableData(score, depth, flag, move);
+        U64 smp_key = positionKey ^ smp_data;
 
-    this->entries[index].smp_data = smp_data;
-    this->entries[index].smp_key = smp_key;
+        this->entries[index].smp_data = smp_data;
+        this->entries[index].smp_key = smp_key;
 }
 
 TableData *TranspositionTable::get(U64 positionKey)

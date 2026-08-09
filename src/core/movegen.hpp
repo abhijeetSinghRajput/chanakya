@@ -27,8 +27,8 @@ void addBlackPawnQuietMove(MoveList &list, int from, int to);
 void addWhiteCaptureMove(MoveList &list, int from, int to, int capture);
 void addBlackCaptureMove(MoveList &list, int from, int to, int capture);
 
-void genNonSlidingMoves(MoveList &list, bool capturesOnly = false);
-void genSlidingMoves(MoveList &list, bool capturesOnly = false);
+void genNonSlidingMoves(MoveList &list);
+void genSlidingMoves(MoveList &list);
 
 void generateMoves(MoveList &list);
 

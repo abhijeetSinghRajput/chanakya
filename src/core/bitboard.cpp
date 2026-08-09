@@ -350,7 +350,7 @@ void Bitboard::init_attackMasks()
 
     init_pawnAttacks();
     init_kingAttacks();
-    init_knighAttack();
+    init_knightAttack();
     init_rookAttacks();
     init_bishopAttacks();
 }
@@ -464,7 +464,7 @@ void Bitboard::init_kingAttacks()
     }
 }
 
-void Bitboard::init_knighAttack()
+void Bitboard::init_knightAttack()
 {
     for (int sq = 0; sq < 64; ++sq)
     {

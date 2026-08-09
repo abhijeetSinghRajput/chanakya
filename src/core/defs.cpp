@@ -106,15 +106,15 @@ std::string moveStr(int move)
 
     char str[6];
 
-    int from = moveFrom(move);
-    int to = moveTo(move);
+    int from = move::getFrom(move);
+    int to = move::getTo(move);
 
     str[0] = 'a' + fileOf(from);
     str[1] = '1' + rankOf(from);
     str[2] = 'a' + fileOf(to);
     str[3] = '1' + rankOf(to);
 
-    switch (movePromotionPiece(move))
+    switch (move::getPromotionPiece(move))
     {
         case PIECE_WQ: case PIECE_BQ:   str[4] = 'q'; str[5] = '\0'; break;
         case PIECE_WR: case PIECE_BR:   str[4] = 'r'; str[5] = '\0'; break;

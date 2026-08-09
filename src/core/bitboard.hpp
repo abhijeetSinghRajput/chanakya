@@ -14,11 +14,13 @@ class Bitboard
 {
 private:
     Board *board;
+    
+    // Initialization
     void initMasks();
     void init_attackMasks();
     void init_pawnAttacks();
     void init_kingAttacks();
-    void init_knighAttack();
+    void init_knightAttack();
     void init_rookAttacks();
     void init_bishopAttacks();
     void init_fileMasks();
@@ -26,14 +28,16 @@ private:
     void init_isolatedPawnMask();
     void init_passedPawnMask();
     void init_pieces();
-    void generateBlockerBoards(U64 bitBoard, std::vector<U64> &blockerBoards);
-    void generateBlockersFor(U64 (&attackMasks)[64], std::vector<U64> (&storage)[64]);
     void init_rookLookupTable();
     void init_bishopLookupTable();
+
+    // Magic bitboards
+    void generateBlockerBoards(U64 bitBoard, std::vector<U64> &blockerBoards);
+    void generateBlockersFor(U64 (&attackMasks)[64], std::vector<U64> (&storage)[64]);
     U64 legalMoveBitboardFromBlockers(int sq, U64 blockerBitboard, bool ortho);
 
 public:
-    //static variables
+    // Static variables (public)
     static U64 rookLookupTable[64][4096];
     static U64 bishopLookupTable[64][4096];
     static U64 fileMasks[8];
@@ -43,7 +47,7 @@ public:
     static std::vector<U64> rookBlockers[64];
     static std::vector<U64> bishopBlockers[64];
 
-    //non static variables
+    // Non-static variables (public)
     U64 pieces[13];
     U64 occupied[2] = {0ULL, 0ULL};
     U64 pawnAttacks[2][64] = {0ULL};
@@ -52,6 +56,7 @@ public:
     U64 rookAttacks[64] = {0ULL};
     U64 bishopAttacks[64] = {0ULL};
 
+    // Constructor and public methods
     Bitboard();
     void initBoard(Board *board);
     void clearBit(int piece, int sq);

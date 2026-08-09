@@ -3,30 +3,22 @@
 #include "core/bitboard.hpp"
 #include <iostream>
 
-int buildMove(int from, int to, int capturedPiece, int promotedPiece, int flag)
-{
-    return from | (to << 6) | (capturedPiece << 12) | (promotedPiece << 16) | flag;
-}
-int moveFrom(int move) { return move & 0x3f; }
-int moveTo(int move) { return (move >> 6) & 0x3f; }
-int moveCapturePiece(int move) { return (move >> 12) & 0xf; }
-int movePromotionPiece(int move) { return (move >> 16) & 0xf; }
-
-void moveDetail(int move)
+void move::print(int move)
 {
     if (!move)
         return;
 
-    std::cout << "from : " << SQUARE_CHAR[moveFrom(move)] << std::endl;
-    std::cout << "to : " << SQUARE_CHAR[moveTo(move)] << std::endl;
-    std::cout << "capture : " << PIECE_CHAR[moveCapturePiece(move)] << std::endl;
-    std::cout << "promotion : " << PIECE_CHAR[movePromotionPiece(move)] << std::endl;
+    std::cout << "piece : " << PIECE_CHAR[move::getPiece(move)] << std::endl;
+    std::cout << "from : " << SQUARE_CHAR[move::getFrom(move)] << std::endl;
+    std::cout << "to : " << SQUARE_CHAR[move::getTo(move)] << std::endl;
+    std::cout << "capture : " << PIECE_CHAR[move::getCapturedPiece(move)] << std::endl;
+    std::cout << "promotion : " << PIECE_CHAR[move::getPromotionPiece(move)] << std::endl;
 
-    if (move & EN_PASSANT_FLAG)
+    if (move & move::EN_PASSANT_FLAG)
         std::cout << "flag : enPassant" << std::endl;
-    if (move & PAWN_START_FLAG)
+    if (move & move::PAWN_START_FLAG)
         std::cout << "flag : pawn start" << std::endl;
-    if (move & CASTLE_FLAG)
+    if (move & move::CASTLE_FLAG)
         std::cout << "flag : castle" << std::endl;
     std::cout << std::endl;
 }
@@ -94,10 +86,10 @@ int takeMove() {
     hashSide();
 
     const int move = moveInfo->move;
-    const int from = moveFrom(move);
-    const int to = moveTo(move);
+    const int from = move::getFrom(move);
+    const int to = move::getTo(move);
 
-    if (move & EN_PASSANT_FLAG) {
+    if (move & move::EN_PASSANT_FLAG) {
         if (board->side == WHITE) {
             addPiece(to - 8, PIECE_BP);
         }
@@ -105,7 +97,7 @@ int takeMove() {
             addPiece(to + 8, PIECE_WP);
         }
     }
-    else if (move & CASTLE_FLAG) {
+    else if (move & move::CASTLE_FLAG) {
         switch (to) {
             case SQ_G1: movePiece(SQ_F1, SQ_H1); break;
             case SQ_C1: movePiece(SQ_D1, SQ_A1); break;
@@ -119,12 +111,12 @@ int takeMove() {
 
 
     movePiece(to, from);
-    if (move & CAPTURE_FLAG) {
-        addPiece(to, moveCapturePiece(move));
+    if (move::getCapturedPiece(move) != 0) {
+        addPiece(to, move::getCapturedPiece(move));
     }
-    if (move & PROMOTION_FLAG) {
+    if (move::getPromotionPiece(move) != 0) {
         removePiece(from);
-        addPiece(from, PIECE_COLOR[movePromotionPiece(move)] == WHITE ? PIECE_WP : PIECE_BP);
+        addPiece(from, PIECE_COLOR[move::getPromotionPiece(move)] == WHITE ? PIECE_WP : PIECE_BP);
     }
 
     return move;
@@ -139,14 +131,14 @@ bool makeMove(int move)
         // error
         return false;
     }
-    const int from = moveFrom(move);
-    const int to = moveTo(move);
+    const int from = move::getFrom(move);
+    const int to = move::getTo(move);
+    const int piece = move::getPiece(move);
     const int side = board->side;
-    const int piece = board->pieces[from];
 
     board->pushMoveToHistory(move);
     
-    if (move & EN_PASSANT_FLAG)
+    if (move & move::EN_PASSANT_FLAG)
     {
         if (side == WHITE)
         {
@@ -157,7 +149,7 @@ bool makeMove(int move)
             removePiece(to + 8);
         }
     }
-    else if (move & CASTLE_FLAG)
+    else if (move & move::CASTLE_FLAG)
     {
         switch (to)
         {
@@ -189,7 +181,7 @@ bool makeMove(int move)
     if (piece == PIECE_WP || piece == PIECE_BP)
     {
         board->fiftyMove = 0;
-        if (move & PAWN_START_FLAG)
+        if (move & move::PAWN_START_FLAG)
         {
             if (side == WHITE)
             {
@@ -203,17 +195,17 @@ bool makeMove(int move)
         }
     }
 
-    if (move & CAPTURE_FLAG)
+    if (move::getCapturedPiece(move) != 0)
     {
         board->fiftyMove = 0;
         removePiece(to);
     }
     movePiece(from, to);
 
-    if (move & PROMOTION_FLAG)
+    if (move::getPromotionPiece(move) != 0)
     {
         removePiece(to);
-        addPiece(to, movePromotionPiece(move));
+        addPiece(to, move::getPromotionPiece(move));
     }
 
     board->side ^= 1;
@@ -249,7 +241,7 @@ void makeNullMove() {
     hashSide();
 }
 
-int takeNullMove(){
+int takeNullMove() {
     if (board->ply == 0) {
         return 0;
     }

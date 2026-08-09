@@ -179,9 +179,9 @@ int parseMove(std::string &move_str)
     for (int i = 0; i < list.count; ++i)
     {
         int move = list.moves[i].move;
-        if (moveFrom(move) == from &&
-            moveTo(move) == to &&
-            movePromotionPiece(move) == promotionPiece
+        if (move::getFrom(move) == from &&
+            move::getTo(move) == to &&
+            move::getPromotionPiece(move) == promotionPiece
         )
         {
             return move;

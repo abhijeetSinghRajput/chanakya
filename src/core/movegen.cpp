@@ -26,8 +26,8 @@ int MvvLva[13][13] = {
 
 void addCaptureMove(MoveList &list, int move)
 {
-    int victim = moveCapturePiece(move);
-    int attacker = board->pieces[moveFrom(move)];
+    int victim = move::getCapturedPiece(move);
+    int attacker = board->pieces[move::getFrom(move)];
     int score = MvvLva[victim][attacker] + 1000000;
     list.push(move, score);
 }
@@ -45,10 +45,11 @@ void addQuiteMove(MoveList &list, int move)
     }
     else
     {
-        int piece = board->pieces[moveFrom(move)];
-        int toSq = moveTo(move);
+        int piece = board->pieces[move::getFrom(move)];
+        int toSq = move::getTo(move);
         score = searchController->history[piece][toSq];
     }
+    
     list.push(move, score);
 }
 
@@ -62,14 +63,14 @@ void addWhitePawnQuietMove(MoveList &list, int from, int to)
 {
     if (rankOf(to) == RANK_8)
     {
-        addQuiteMove(list, buildMove(from, to, 0, PIECE_WQ, 0));
-        addQuiteMove(list, buildMove(from, to, 0, PIECE_WR, 0));
-        addQuiteMove(list, buildMove(from, to, 0, PIECE_WB, 0));
-        addQuiteMove(list, buildMove(from, to, 0, PIECE_WN, 0));
+        addQuiteMove(list, move::encode(PIECE_WP, from, to, 0, PIECE_WQ, 0));
+        addQuiteMove(list, move::encode(PIECE_WP, from, to, 0, PIECE_WR, 0));
+        addQuiteMove(list, move::encode(PIECE_WP, from, to, 0, PIECE_WB, 0));
+        addQuiteMove(list, move::encode(PIECE_WP, from, to, 0, PIECE_WN, 0));
     }
     else
     {
-        addQuiteMove(list, buildMove(from, to, 0, 0, 0));
+        addQuiteMove(list, move::encode(PIECE_WP, from, to, 0, 0, 0));
     }
 }
 
@@ -77,29 +78,29 @@ void addBlackPawnQuietMove(MoveList &list, int from, int to)
 {
     if (rankOf(to) == RANK_1)
     {
-        addQuiteMove(list, buildMove(from, to, 0, PIECE_BQ, 0));
-        addQuiteMove(list, buildMove(from, to, 0, PIECE_BR, 0));
-        addQuiteMove(list, buildMove(from, to, 0, PIECE_BB, 0));
-        addQuiteMove(list, buildMove(from, to, 0, PIECE_BN, 0));
+        addQuiteMove(list, move::encode(PIECE_BP, from, to, 0, PIECE_BQ, 0));
+        addQuiteMove(list, move::encode(PIECE_BP, from, to, 0, PIECE_BR, 0));
+        addQuiteMove(list, move::encode(PIECE_BP, from, to, 0, PIECE_BB, 0));
+        addQuiteMove(list, move::encode(PIECE_BP, from, to, 0, PIECE_BN, 0));
     }
     else
     {
-        addQuiteMove(list, buildMove(from, to, 0, 0, 0));
+        addQuiteMove(list, move::encode(PIECE_BP, from, to, 0, 0, 0));
     }
 }
 
-void addWhiteCaptureMove(MoveList &list, int from, int to, int capture)
+void addWhitePawnCaptureMove(MoveList &list, int from, int to, int capture)
 {
     if (rankOf(to) == RANK_8)
     {
-        addCaptureMove(list, buildMove(from, to, capture, PIECE_WQ, 0));
-        addCaptureMove(list, buildMove(from, to, capture, PIECE_WR, 0));
-        addCaptureMove(list, buildMove(from, to, capture, PIECE_WB, 0));
-        addCaptureMove(list, buildMove(from, to, capture, PIECE_WN, 0));
+        addCaptureMove(list, move::encode(PIECE_WP, from, to, capture, PIECE_WQ, 0));
+        addCaptureMove(list, move::encode(PIECE_WP, from, to, capture, PIECE_WR, 0));
+        addCaptureMove(list, move::encode(PIECE_WP, from, to, capture, PIECE_WB, 0));
+        addCaptureMove(list, move::encode(PIECE_WP, from, to, capture, PIECE_WN, 0));
     }
     else
     {
-        addCaptureMove(list, buildMove(from, to, capture, 0, 0));
+        addCaptureMove(list, move::encode(PIECE_WP, from, to, capture, 0, 0));
     }
 }
 
@@ -107,18 +108,18 @@ void addBlackCaptureMove(MoveList &list, int from, int to, int capture)
 {
     if (rankOf(to) == RANK_1)
     {
-        addCaptureMove(list, buildMove(from, to, capture, PIECE_BQ, 0));
-        addCaptureMove(list, buildMove(from, to, capture, PIECE_BR, 0));
-        addCaptureMove(list, buildMove(from, to, capture, PIECE_BB, 0));
-        addCaptureMove(list, buildMove(from, to, capture, PIECE_BN, 0));
+        addCaptureMove(list, move::encode(PIECE_BP, from, to, capture, PIECE_BQ, 0));
+        addCaptureMove(list, move::encode(PIECE_BP, from, to, capture, PIECE_BR, 0));
+        addCaptureMove(list, move::encode(PIECE_BP, from, to, capture, PIECE_BB, 0));
+        addCaptureMove(list, move::encode(PIECE_BP, from, to, capture, PIECE_BN, 0));
     }
     else
     {
-        addCaptureMove(list, buildMove(from, to, capture, 0, 0));
+        addCaptureMove(list, move::encode(PIECE_BP, from, to, capture, 0, 0));
     }
 }
 
-void genNonSlidingMoves(MoveList &list, bool capturesOnly)
+void genNonSlidingMoves(MoveList &list)
 {
     U64 friendlyPiecesBitboard = bitboard->getPieces(board->side);
     U64 enemyPiecesBitboard = bitboard->getPieces(board->side ^ 1);
@@ -139,11 +140,11 @@ void genNonSlidingMoves(MoveList &list, bool capturesOnly)
                 int targetSq = __builtin_ctzll(attacksPattern);
                 if (enemyPiecesBitboard & (1ULL << targetSq))
                 {
-                    addCaptureMove(list, buildMove(sq, targetSq, board->pieces[targetSq], 0, 0));
+                    addCaptureMove(list, move::encode(piece, sq, targetSq, board->pieces[targetSq], 0, 0));
                 }
-                else if (!capturesOnly)
+                else
                 {
-                    addQuiteMove(list, buildMove(sq, targetSq, 0, 0, 0));
+                    addQuiteMove(list, move::encode(piece, sq, targetSq, 0, 0, 0));
                 }
                 attacksPattern &= attacksPattern - 1;
             }
@@ -151,7 +152,7 @@ void genNonSlidingMoves(MoveList &list, bool capturesOnly)
     }
 }
 
-void genSlidingMoves(MoveList &list, bool capturesOnly)
+void genSlidingMoves(MoveList &list)
 {
     U64 friendlyPiecesBitboard = bitboard->getPieces(board->side);
     U64 enemyPiecesBitboard = bitboard->getPieces(board->side ^ 1);
@@ -179,11 +180,11 @@ void genSlidingMoves(MoveList &list, bool capturesOnly)
                 int targetSq = __builtin_ctzll(attacksPattern);
                 if (enemyPiecesBitboard & (1ULL << targetSq))
                 {
-                    addCaptureMove(list, buildMove(sq, targetSq, board->pieces[targetSq], 0, 0));
+                    addCaptureMove(list, move::encode(piece, sq, targetSq, board->pieces[targetSq], 0, 0));
                 }
-                else if (!capturesOnly)
+                else
                 {
-                    addQuiteMove(list, buildMove(sq, targetSq, 0, 0, 0));
+                    addQuiteMove(list, move::encode(piece, sq, targetSq, 0, 0, 0));
                 }
                 attacksPattern &= attacksPattern - 1;
             }
@@ -197,6 +198,7 @@ void generateMoves(MoveList &list)
 
     if (board->side == WHITE)
     {
+        // pawn move generation
         U64 empty       = ~(bitboard->occupied[WHITE] | bitboard->occupied[BLACK]);
         U64 enemyPieces = bitboard->occupied[BLACK];
         U64 wpBitboard  = bitboard->pieces[PIECE_WP];
@@ -225,41 +227,41 @@ void generateMoves(MoveList &list)
         {
             int to = __builtin_ctzll(push2);
             push2 &= push2 - 1;
-            addQuiteMove(list, buildMove(to - 16, to, 0, 0, PAWN_START_FLAG));
+            addQuiteMove(list, move::encode(PIECE_WP, to - 16, to, 0, 0, move::PAWN_START_FLAG));
         }
         while (captLeft)
         {
             int to = __builtin_ctzll(captLeft);
             captLeft &= captLeft - 1;
-            addWhiteCaptureMove(list, to - 7, to, board->pieces[to]);
+            addWhitePawnCaptureMove(list, to - 7, to, board->pieces[to]);
         }
         while (captRight)
         {
             int to = __builtin_ctzll(captRight);
             captRight &= captRight - 1;
-            addWhiteCaptureMove(list, to - 9, to, board->pieces[to]);
+            addWhitePawnCaptureMove(list, to - 9, to, board->pieces[to]);
         }
         while (epLeft)
         {
             int to = __builtin_ctzll(epLeft);
             epLeft &= epLeft - 1;
-            addEnPassantMove(list, buildMove(to - 7, to, 0, 0, EN_PASSANT_FLAG));
+            addEnPassantMove(list, move::encode(PIECE_WP, to - 7, to, 0, 0, move::EN_PASSANT_FLAG));
         }
         while (epRight)
         {
             int to = __builtin_ctzll(epRight);
             epRight &= epRight - 1;
-            addEnPassantMove(list, buildMove(to - 9, to, 0, 0, EN_PASSANT_FLAG));
+            addEnPassantMove(list, move::encode(PIECE_WP, to - 9, to, 0, 0, move::EN_PASSANT_FLAG));
         }
 
-        // ===============
+        // handle castling for white
         if (board->castlePermission & castle_K)
         {
             if (board->pieces[SQ_F1] == PIECE_EMPTY && board->pieces[SQ_G1] == PIECE_EMPTY)
             {
                 if (board->checkSq == SQ_NONE && !isUnderAttack(SQ_F1, BLACK))
                 {
-                    addQuiteMove(list, buildMove(SQ_E1, SQ_G1, 0, 0, CASTLE_FLAG));
+                    addQuiteMove(list, move::encode(board->pieces[SQ_E1], SQ_E1, SQ_G1, 0, 0, move::CASTLE_FLAG));
                 }
             }
         }
@@ -269,7 +271,7 @@ void generateMoves(MoveList &list)
             {
                 if (board->checkSq == SQ_NONE && !isUnderAttack(SQ_D1, BLACK))
                 {
-                    addQuiteMove(list, buildMove(SQ_E1, SQ_C1, 0, 0, CASTLE_FLAG));
+                    addQuiteMove(list, move::encode(board->pieces[SQ_E1], SQ_E1, SQ_C1, 0, 0, move::CASTLE_FLAG));
                 }
             }
         }
@@ -304,7 +306,7 @@ void generateMoves(MoveList &list)
         {
             int to = __builtin_ctzll(push2);
             push2 &= push2 - 1;
-            addQuiteMove(list, buildMove(to + 16, to, 0, 0, PAWN_START_FLAG));
+            addQuiteMove(list, move::encode(PIECE_BP, to + 16, to, 0, 0, move::PAWN_START_FLAG));
         }
         while (captLeft)
         {
@@ -322,23 +324,23 @@ void generateMoves(MoveList &list)
         {
             int to = __builtin_ctzll(epLeft);
             epLeft &= epLeft - 1;
-            addEnPassantMove(list, buildMove(to + 7, to, 0, 0, EN_PASSANT_FLAG));
+            addEnPassantMove(list, move::encode(PIECE_BP, to + 7, to, 0, 0, move::EN_PASSANT_FLAG));
         }
         while (epRight)
         {
             int to = __builtin_ctzll(epRight);
             epRight &= epRight - 1;
-            addEnPassantMove(list, buildMove(to + 9, to, 0, 0, EN_PASSANT_FLAG));
+            addEnPassantMove(list, move::encode(PIECE_BP, to + 9, to, 0, 0, move::EN_PASSANT_FLAG));
         }
         
-
+        // handle castling for black
         if (board->castlePermission & castle_k)
         {
             if (board->pieces[SQ_F8] == PIECE_EMPTY && board->pieces[SQ_G8] == PIECE_EMPTY)
             {
                 if (board->checkSq == SQ_NONE && !isUnderAttack(SQ_F8, WHITE))
                 {
-                    addQuiteMove(list, buildMove(SQ_E8, SQ_G8, 0, 0, CASTLE_FLAG));
+                    addQuiteMove(list, move::encode(board->pieces[SQ_E8], SQ_E8, SQ_G8, 0, 0, move::CASTLE_FLAG));
                 }
             }
         }
@@ -348,7 +350,7 @@ void generateMoves(MoveList &list)
             {
                 if (board->checkSq == SQ_NONE && !isUnderAttack(SQ_D8, WHITE))
                 {
-                    addQuiteMove(list, buildMove(SQ_E8, SQ_C8, 0, 0, CASTLE_FLAG));
+                    addQuiteMove(list, move::encode(board->pieces[SQ_E8], SQ_E8, SQ_C8, 0, 0, move::CASTLE_FLAG));
                 }
             }
         }
