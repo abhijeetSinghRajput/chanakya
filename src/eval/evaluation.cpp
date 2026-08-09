@@ -128,8 +128,8 @@ int evalPosition()
 {
     int score = board->material[WHITE] - board->material[BLACK];
     int mobility = 0, sq;
-    U64 allWhitePieces = bitboard->getPieces(WHITE);
-    U64 allBlackPieces = bitboard->getPieces(BLACK);
+    U64 allWhitePieces = bitboard->occupancy[WHITE];
+    U64 allBlackPieces = bitboard->occupancy[BLACK];
 
     bool isEndgame = (board->material[BLACK] <= EndGame_Material && board->material[WHITE] <= EndGame_Material) ||
                      (board->material[BLACK] + board->material[WHITE] <= EndGame_Material * 2) ||

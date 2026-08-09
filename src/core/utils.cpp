@@ -28,11 +28,11 @@ void hashSide()
 
 U64 getRookAttacks(int sq)
 {
-    // getPieces(both) is now an O(1) load off Bitboard::occupied[] (see
+    // occupancy[both) is now an O(1] load off Bitboard::occupancy[] (see
     // bitboard.hpp/cpp) instead of OR-ing 12 piece bitboards together
     // on every call - this function runs on every sliding move
     // generated and every isUnderAttack() check.
-    U64 allPieces = bitboard->getPieces(BOTH);
+    U64 allPieces = bitboard->occupancy[BOTH];
     U64 blocker = allPieces & bitboard->rookAttacks[sq];
 
     int index = (blocker * rookMagics[sq]) >> (64 - 12);
@@ -41,7 +41,7 @@ U64 getRookAttacks(int sq)
 
 U64 getBishopAttacks(int sq)
 {
-    U64 allPieces = bitboard->getPieces(BOTH);
+    U64 allPieces = bitboard->occupancy[BOTH];
     U64 blocker = allPieces & bitboard->bishopAttacks[sq];
 
     int index = (blocker * bishopMagics[sq]) >> (64 - 12);

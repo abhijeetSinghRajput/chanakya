@@ -121,8 +121,8 @@ void addBlackCaptureMove(MoveList &list, int from, int to, int capture)
 
 void genNonSlidingMoves(MoveList &list)
 {
-    U64 friendlyPiecesBitboard = bitboard->getPieces(board->side);
-    U64 enemyPiecesBitboard = bitboard->getPieces(board->side ^ 1);
+    U64 friendlyPiecesBitboard = bitboard->occupancy[board->side];
+    U64 enemyPiecesBitboard = bitboard->occupancy[board->side ^ 1];
 
     for (int piece : nonSlidingPieces[board->side])
     {
@@ -154,8 +154,8 @@ void genNonSlidingMoves(MoveList &list)
 
 void genSlidingMoves(MoveList &list)
 {
-    U64 friendlyPiecesBitboard = bitboard->getPieces(board->side);
-    U64 enemyPiecesBitboard = bitboard->getPieces(board->side ^ 1);
+    U64 friendlyPiecesBitboard = bitboard->occupancy[board->side];
+    U64 enemyPiecesBitboard = bitboard->occupancy[board->side ^ 1];
 
     for (int piece : slidingPieces[board->side])
     {
@@ -199,8 +199,8 @@ void generateMoves(MoveList &list)
     if (board->side == WHITE)
     {
         // pawn move generation
-        U64 empty       = ~(bitboard->occupied[WHITE] | bitboard->occupied[BLACK]);
-        U64 enemyPieces = bitboard->occupied[BLACK];
+        U64 empty       = ~(bitboard->occupancy[WHITE] | bitboard->occupancy[BLACK]);
+        U64 enemyPieces = bitboard->occupancy[BLACK];
         U64 wpBitboard  = bitboard->pieces[PIECE_WP];
 
         U64 push1 = (wpBitboard << 8) & empty;
@@ -278,8 +278,8 @@ void generateMoves(MoveList &list)
     }
     else
     {    
-        U64 empty       = ~(bitboard->occupied[WHITE] | bitboard->occupied[BLACK]); // fixed
-        U64 enemyPieces = bitboard->occupied[WHITE];
+        U64 empty       = ~(bitboard->occupancy[WHITE] | bitboard->occupancy[BLACK]); // fixed
+        U64 enemyPieces = bitboard->occupancy[WHITE];
         U64 bpBitboard  = bitboard->pieces[PIECE_BP];
 
         U64 push1 = (bpBitboard >> 8) & empty;

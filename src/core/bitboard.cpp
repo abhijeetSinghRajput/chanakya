@@ -42,8 +42,8 @@ Bitboard::Bitboard()
     {
         pieces[i] = 0ULL;
     }
-    occupied[WHITE] = 0ULL;
-    occupied[BLACK] = 0ULL;
+    occupancy[WHITE] = 0ULL;
+    occupancy[BLACK] = 0ULL;
 
     initMasks();
     init_attackMasks();
@@ -60,7 +60,8 @@ void Bitboard::clearBit(int piece, int sq)
 {
     U64 bit = 1ULL << sq;
     pieces[piece] &= ~bit;
-    occupied[PIECE_COLOR[piece]] &= ~bit;
+    occupancy[PIECE_COLOR[piece]] &= ~bit;
+    occupancy[BOTH] &= ~bit;
 }
 void Bitboard::setBit(U64 &bitBoard, int sq)
 {
@@ -70,7 +71,8 @@ void Bitboard::setBit(int piece, int sq)
 {
     U64 bit = 1ULL << sq;
     pieces[piece] |= bit;
-    occupied[PIECE_COLOR[piece]] |= bit;
+    occupancy[PIECE_COLOR[piece]] |= bit;
+    occupancy[BOTH] |= bit;
 }
 int Bitboard::getPieceCount(int piece)
 {
@@ -86,7 +88,8 @@ void Bitboard::movePiece(int piece, int fromSq, int toSq)
     // no-op'ing.
     U64 mask = (1ULL << fromSq) | (1ULL << toSq);
     pieces[piece] ^= mask;
-    occupied[PIECE_COLOR[piece]] ^= mask;
+    occupancy[PIECE_COLOR[piece]] ^= mask;
+    occupancy[BOTH] ^= mask;
 }
 
 void Bitboard::print(int piece)
@@ -195,18 +198,6 @@ U64 Bitboard::findMagic(int sq, const std::vector<U64> &blockerBitboards, bool o
     return 0;
 }
 
-U64 Bitboard::getPieces(int side)
-{
-    if (side == WHITE)
-    {
-        return occupied[WHITE];
-    }
-    if (side == BLACK)
-    {
-        return occupied[BLACK];
-    }
-    return occupied[WHITE] | occupied[BLACK];
-}
 
 // ==========================================================
 // ============ function to initialize the makes ============
@@ -361,8 +352,9 @@ void Bitboard::init_pieces()
     {
         pieces[i] = 0ULL;
     }
-    occupied[WHITE] = 0ULL;
-    occupied[BLACK] = 0ULL;
+    occupancy[WHITE] = 0ULL;
+    occupancy[BLACK] = 0ULL;
+    occupancy[BOTH] = 0ULL;
 
     for (int rank = RANK_1; rank <= RANK_8; ++rank)
     {

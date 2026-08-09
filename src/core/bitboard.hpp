@@ -49,7 +49,7 @@ public:
 
     // Non-static variables (public)
     U64 pieces[13];
-    U64 occupied[2] = {0ULL, 0ULL};
+    U64 occupancy[3] = {0ULL, 0ULL, 0ULL};
     U64 pawnAttacks[2][64] = {0ULL};
     U64 kingAttacks[64] = {0ULL};
     U64 knightAttacks[64] = {0ULL};
@@ -67,7 +67,6 @@ public:
     void print(int piece);
     void print(U64 bitBoard);
     U64 findMagic(int sq, const std::vector<U64> &blockerBitboards, bool ortho);
-    U64 getPieces(int side);
 };
 
 extern Bitboard *bitboard;
