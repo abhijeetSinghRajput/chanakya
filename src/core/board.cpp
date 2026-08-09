@@ -62,6 +62,20 @@ U64 Board::generatePositionKey()
     return hashKey;
 }
 
+U64 Board::generatePawnKey()
+{
+    U64 hashKey = 0;
+    for (int sq = SQ_A1; sq <= SQ_H8; sq++)
+    {
+        int piece = pieces[sq];
+        if (piece == PIECE_WP || piece == PIECE_BP)
+        {
+            hashKey ^= pieceKeys[piece][sq];
+        }
+    }
+    return hashKey;
+}
+
 void Board::updateMaterial()
 {
     for (int sq = SQ_A1; sq <= SQ_H8; sq++)
@@ -103,6 +117,7 @@ void Board::reset()
     fiftyMove = 0;
     checkSq = SQ_NONE;
     positionKey = 0;
+    pawnKey  = 0;
     ply = 0;
 
 }
@@ -235,6 +250,7 @@ void Board::parseFen(std::string &fen)
 
     // generate a uniqe position key
     positionKey = generatePositionKey();
+    pawnKey = generatePawnKey();
 }
 
 std::string Board::getFen()

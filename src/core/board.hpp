@@ -6,6 +6,7 @@
 class Board
 {
     U64 generatePositionKey();
+    U64 generatePawnKey();
     void updateMaterial();
 
 public:
@@ -20,6 +21,7 @@ public:
     int pieceCount[13];
     int material[2];
     U64 positionKey = 0;
+    U64 pawnKey = 0;
     MoveInfo history[1024];
 
     Board();
@@ -30,6 +32,8 @@ public:
     std::string getFen();
     void print();
     void reset();
+
+    friend void hashPawnPiece(int sq, int piece);
 };
 
 extern Board* board;

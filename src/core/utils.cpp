@@ -9,6 +9,10 @@ void hashPiece(int sq, int piece)
 {
     board->positionKey ^= pieceKeys[piece][sq];
 }
+void hashPawnPiece(int sq, int piece)
+{
+    board->pawnKey ^= pieceKeys[piece][sq];
+}
 void hashEnPassant()
 {
     board->positionKey ^= pieceKeys[PIECE_EMPTY][board->enPassantSq];

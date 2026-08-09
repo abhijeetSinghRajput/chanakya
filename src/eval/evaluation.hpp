@@ -16,3 +16,5 @@ extern const int QueenSemiOpenFile;
 extern const int EndGame_Material;
 
 int evalPosition();
+int evalPawns();
+int kingSafety(int kingSq, int color);

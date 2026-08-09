@@ -28,9 +28,11 @@ void movePiece(int from, int to)
     int piece = board->pieces[from];
 
     hashPiece(from, piece);
+    if (piece == PIECE_WP || piece == PIECE_BP) hashPawnPiece(from, piece);  // NEW
     board->pieces[from] = PIECE_EMPTY;
 
     hashPiece(to, piece);
+    if (piece == PIECE_WP || piece == PIECE_BP) hashPawnPiece(to, piece);    // NEW
     board->pieces[to] = piece;
 
     bitboard->movePiece(piece, from, to);
@@ -43,6 +45,7 @@ void addPiece(int sq, int piece)
         // error
     }
     hashPiece(sq, piece);
+    if (piece == PIECE_WP || piece == PIECE_BP) hashPawnPiece(sq, piece);    // NEW
     board->pieces[sq] = piece;
     board->material[PIECE_COLOR[piece]] += PIECE_VALUE[piece];
     board->pieceCount[piece]++;
@@ -54,13 +57,13 @@ void removePiece(int sq)
 {
     int piece = board->pieces[sq];
     hashPiece(sq, piece);
+    if (piece == PIECE_WP || piece == PIECE_BP) hashPawnPiece(sq, piece);    // NEW
     board->pieces[sq] = PIECE_EMPTY;
     board->material[PIECE_COLOR[piece]] -= PIECE_VALUE[piece];
     board->pieceCount[piece]--;
 
     bitboard->clearBit(piece, sq);
 }
-
 
 int takeMove() {
     if (board->ply == 0) {

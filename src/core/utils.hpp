@@ -3,6 +3,7 @@
 #include "core/defs.hpp"
 
 void hashPiece(int sq, int piece);
+void hashPawnPiece(int sq, int piece);
 void hashEnPassant();
 void hashCastle();
 void hashSide();
