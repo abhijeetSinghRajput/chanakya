@@ -95,12 +95,12 @@ const int KING_DF  []  =  {-1, -1, -1,  0,  0,  1,  1,  1};
 const int KING_DR  []  =  {-1,  0,  1, -1,  1, -1,  0,  1};
 
 const int slidingPieces[2][3] = {
-    PIECE_WR, PIECE_WB, PIECE_WQ,
-    PIECE_BR, PIECE_BB, PIECE_BQ,
+    { PIECE_WR, PIECE_WB, PIECE_WQ },
+    { PIECE_BR, PIECE_BB, PIECE_BQ },
 };
 const int nonSlidingPieces[2][2] = {
-    PIECE_WN, PIECE_WK,
-    PIECE_BN, PIECE_BK,
+    { PIECE_WN, PIECE_WK },
+    { PIECE_BN, PIECE_BK },
 };
 
 
