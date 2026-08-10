@@ -36,8 +36,8 @@ int MvvLva[13][13] = {
 inline void addCaptureMove(MoveList &moveList, int move)
 {
     // replace MVV LVA with SEE
-    // int victim = moveCapturePiece(move);
-    // int attacker = board->pieces[moveFrom(move)];
+    // int victim = move::getCapturedPiece(move);
+    // int attacker = board->pieces[move::getFrom(move)];
     // int score = MvvLva[victim][attacker] + SCORE_CAPTURE;
 
     int seeScore = see(move);
@@ -65,8 +65,8 @@ inline void addQuietMove(MoveList &moveList, int move)
         prevMove = board->history[board->ply - 1].move;
         
         if (prevMove) {
-            int prevFrom = moveFrom(prevMove);  // ← FIXED: prevMove, not prevFrom!
-            int prevTo = moveTo(prevMove);
+            int prevFrom = move::getFrom(prevMove);  // ← FIXED: prevMove, not prevFrom!
+            int prevTo = move::getTo(prevMove);
             // check if this move is a countermove to previous move
             if (searchController->counterMoves[prevFrom][prevTo] == move) {
                 score = SCORE_COUNTER;
@@ -75,11 +75,11 @@ inline void addQuietMove(MoveList &moveList, int move)
         
         // If not a countermove, use history
         if (score == 0) {
-            int piece = board->pieces[moveFrom(move)];
-            int toSq = moveTo(move);
+            int piece = board->pieces[move::getFrom(move)];
+            int toSq = move::getTo(move);
             score = searchController->history[piece][toSq];
             if (score == 0)
-                score = 1 + (moveFrom(move) % 1000);
+                score = 1 + (move::getFrom(move) % 1000);
         }
     }
     moveList.moves[moveList.count++] = {move, score};
@@ -115,7 +115,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
             pushQuiet &= pushQuiet - 1;
             addQuietMove(
                 moveList,
-                buildMove(to - 8, to, 0, 0, 0)
+                move::encode(PIECE_WP, to - 8, to, 0, 0, 0)
             );
         }
         while (doublePush)
@@ -124,7 +124,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
             doublePush &= doublePush - 1;
             addQuietMove(
                 moveList,
-                buildMove(to - 16, to, 0, 0, PAWN_START_FLAG)
+                move::encode(PIECE_WP, to - 16, to, 0, 0, move::PAWN_START_FLAG)
             );
         }
         while (pushPromo)
@@ -135,19 +135,19 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
 
             addQuietMove(
                 moveList,
-                buildMove(from, to, 0, PIECE_WQ, 0)
+                move::encode(PIECE_WP, from, to, 0, PIECE_WQ, 0)
             );
             addQuietMove(
                 moveList,
-                buildMove(from, to, 0, PIECE_WR, 0)
+                move::encode(PIECE_WP, from, to, 0, PIECE_WR, 0)
             );
             addQuietMove(
                 moveList,
-                buildMove(from, to, 0, PIECE_WB, 0)
+                move::encode(PIECE_WP, from, to, 0, PIECE_WB, 0)
             );
             addQuietMove(
                 moveList,
-                buildMove(from, to, 0, PIECE_WN, 0)
+                move::encode(PIECE_WP, from, to, 0, PIECE_WN, 0)
             );
         }
     }
@@ -167,7 +167,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
 
         addCaptureMove(
             moveList,
-            buildMove(to - 9, to, board->pieces[to], 0, 0)
+            move::encode(PIECE_WP, to - 9, to, board->pieces[to], 0, 0)
         );
     }
     while (captNEPromo)
@@ -179,19 +179,19 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
         int cap = board->pieces[to];
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_WQ, 0)
+            move::encode(PIECE_WP, from, to, cap, PIECE_WQ, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_WR, 0)
+            move::encode(PIECE_WP, from, to, cap, PIECE_WR, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_WB, 0)
+            move::encode(PIECE_WP, from, to, cap, PIECE_WB, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_WN, 0)
+            move::encode(PIECE_WP, from, to, cap, PIECE_WN, 0)
         );
     }
     while (captNWQuiet)
@@ -201,7 +201,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
 
         addCaptureMove(
             moveList,
-            buildMove(to - 7, to, board->pieces[to], 0, 0)
+            move::encode(PIECE_WP, to - 7, to, board->pieces[to], 0, 0)
         );
     }
     while (captNWPromo)
@@ -213,19 +213,19 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
         int cap = board->pieces[to];
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_WQ, 0)
+            move::encode(PIECE_WP, from, to, cap, PIECE_WQ, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_WR, 0)
+            move::encode(PIECE_WP, from, to, cap, PIECE_WR, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_WB, 0)
+            move::encode(PIECE_WP, from, to, cap, PIECE_WB, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_WN, 0)
+            move::encode(PIECE_WP, from, to, cap, PIECE_WN, 0)
         );
     }
 
@@ -243,12 +243,12 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
             if (fileOf(sq) < FILE_H && sq + 9 == board->enPassantSq)
                 addEnPassantMove(
                     moveList,
-                    buildMove(sq, sq + 9, 0, 0, EN_PASSANT_FLAG)
+                    move::encode(PIECE_WP, sq, sq + 9, 0, 0, move::EN_PASSANT_FLAG)
                 );
             if (fileOf(sq) > FILE_A && sq + 7 == board->enPassantSq)
                 addEnPassantMove(
                     moveList,
-                    buildMove(sq, sq + 7, 0, 0, EN_PASSANT_FLAG)
+                    move::encode(PIECE_WP, sq, sq + 7, 0, 0, move::EN_PASSANT_FLAG)
                 );
         }
     }
@@ -272,7 +272,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
             pushQuiet &= pushQuiet - 1;
             addQuietMove(
                 moveList,
-                buildMove(to + 8, to, 0, 0, 0)
+                move::encode(PIECE_BP, to + 8, to, 0, 0, 0)
             );
         }
         while (doublePush)
@@ -281,7 +281,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
             doublePush &= doublePush - 1;
             addQuietMove(
                 moveList,
-                buildMove(to + 16, to, 0, 0, PAWN_START_FLAG)
+                move::encode(PIECE_BP, to + 16, to, 0, 0, move::PAWN_START_FLAG)
             );
         }
         while (pushPromo)
@@ -292,19 +292,19 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
 
             addQuietMove(
                 moveList,
-                buildMove(from, to, 0, PIECE_BQ, 0)
+                move::encode(PIECE_BP, from, to, 0, PIECE_BQ, 0)
             );
             addQuietMove(
                 moveList,
-                buildMove(from, to, 0, PIECE_BR, 0)
+                move::encode(PIECE_BP, from, to, 0, PIECE_BR, 0)
             );
             addQuietMove(
                 moveList,
-                buildMove(from, to, 0, PIECE_BB, 0)
+                move::encode(PIECE_BP, from, to, 0, PIECE_BB, 0)
             );
             addQuietMove(
                 moveList,
-                buildMove(from, to, 0, PIECE_BN, 0)
+                move::encode(PIECE_BP, from, to, 0, PIECE_BN, 0)
             );
         }
     }
@@ -324,7 +324,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
 
         addCaptureMove(
             moveList,
-            buildMove(to + 9, to, board->pieces[to], 0, 0)
+            move::encode(PIECE_BP, to + 9, to, board->pieces[to], 0, 0)
         );
     }
     while (captSWPromo)
@@ -336,19 +336,19 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
         int cap = board->pieces[to];
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_BQ, 0)
+            move::encode(PIECE_BP, from, to, cap, PIECE_BQ, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_BR, 0)
+            move::encode(PIECE_BP, from, to, cap, PIECE_BR, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_BB, 0)
+            move::encode(PIECE_BP, from, to, cap, PIECE_BB, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_BN, 0)
+            move::encode(PIECE_BP, from, to, cap, PIECE_BN, 0)
         );
     }
     while (captSEQuiet)
@@ -358,7 +358,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
 
         addCaptureMove(
             moveList,
-            buildMove(to + 7, to, board->pieces[to], 0, 0)
+            move::encode(PIECE_BP, to + 7, to, board->pieces[to], 0, 0)
         );
     }
     while (captSEPromo)
@@ -370,19 +370,19 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
         int cap = board->pieces[to];
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_BQ, 0)
+            move::encode(PIECE_BP, from, to, cap, PIECE_BQ, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_BR, 0)
+            move::encode(PIECE_BP, from, to, cap, PIECE_BR, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_BB, 0)
+            move::encode(PIECE_BP, from, to, cap, PIECE_BB, 0)
         );
         addCaptureMove(
             moveList,
-            buildMove(from, to, cap, PIECE_BN, 0)
+            move::encode(PIECE_BP, from, to, cap, PIECE_BN, 0)
         );
     }
 
@@ -398,12 +398,12 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
             if (fileOf(sq) > FILE_A && sq - 9 == board->enPassantSq)
                 addEnPassantMove(
                     moveList,
-                    buildMove(sq, sq - 9, 0, 0, EN_PASSANT_FLAG)
+                    move::encode(PIECE_BP, sq, sq - 9, 0, 0, move::EN_PASSANT_FLAG)
                 );
             if (fileOf(sq) < FILE_H && sq - 7 == board->enPassantSq)
                 addEnPassantMove(
                     moveList,
-                    buildMove(sq, sq - 7, 0, 0, EN_PASSANT_FLAG)
+                    move::encode(PIECE_BP, sq, sq - 7, 0, 0, move::EN_PASSANT_FLAG)
                 );
         }
     }
@@ -440,14 +440,14 @@ void genNonSlidingMoves(MoveList &moveList, bool capturesOnly)
                 {
                     addCaptureMove(
                         moveList,
-                        buildMove(sq, targetSq, board->pieces[targetSq], 0, 0)
+                        move::encode(piece, sq, targetSq, board->pieces[targetSq], 0, 0)
                     );
                 }
                 else if (!capturesOnly)
                 {
                     addQuietMove(
                         moveList,
-                        buildMove(sq, targetSq, 0, 0, 0)
+                        move::encode(piece, sq, targetSq, 0, 0, 0)
                     );
                 }
             }
@@ -494,14 +494,14 @@ void genSlidingMoves(MoveList &moveList, bool capturesOnly)
                 {
                     addCaptureMove(
                         moveList,
-                        buildMove(sq, targetSq, board->pieces[targetSq], 0, 0)
+                        move::encode(piece, sq, targetSq, board->pieces[targetSq], 0, 0)
                     );
                 }
                 else if (!capturesOnly)
                 {
                     addQuietMove(
                         moveList,
-                        buildMove(sq, targetSq, 0, 0, 0)
+                        move::encode(piece, sq, targetSq, 0, 0, 0)
                     );
                 }
             }
@@ -528,7 +528,7 @@ void generateMoves(MoveList &moveList)
                 {
                     addQuietMove(
                         moveList,
-                        buildMove(SQ_E1, SQ_G1, 0, 0, CASTLE_FLAG)
+                        move::encode(PIECE_WK, SQ_E1, SQ_G1, 0, 0, move::CASTLE_FLAG)
                     );
                 }
             }
@@ -541,7 +541,7 @@ void generateMoves(MoveList &moveList)
                 {
                     addQuietMove(
                         moveList,
-                        buildMove(SQ_E1, SQ_C1, 0, 0, CASTLE_FLAG)
+                        move::encode(PIECE_WK, SQ_E1, SQ_C1, 0, 0, move::CASTLE_FLAG)
                     );
                 }
             }
@@ -559,7 +559,7 @@ void generateMoves(MoveList &moveList)
                 {
                     addQuietMove(
                         moveList,
-                        buildMove(SQ_E8, SQ_G8, 0, 0, CASTLE_FLAG)
+                        move::encode(PIECE_BK, SQ_E8, SQ_G8, 0, 0, move::CASTLE_FLAG)
                     );
                 }
             }
@@ -572,7 +572,7 @@ void generateMoves(MoveList &moveList)
                 {
                     addQuietMove(
                         moveList,
-                        buildMove(SQ_E8, SQ_C8, 0, 0, CASTLE_FLAG)
+                        move::encode(PIECE_BK, SQ_E8, SQ_C8, 0, 0, move::CASTLE_FLAG)
                     );
                 }
             }

@@ -2,28 +2,19 @@
 #include "core/utils.hpp"
 #include "core/bitboard.hpp"
 
-int buildMove(int from, int to, int capturedPiece, int promotedPiece, int flag)
-{
-    return from | (to << 6) | (capturedPiece << 12) | (promotedPiece << 16) | flag;
-}
-int moveFrom(int move) { return move & 0x3f; }
-int moveTo(int move) { return (move >> 6) & 0x3f; }
-int moveCapturePiece(int move) { return (move >> 12) & 0xf; }
-int movePromotionPiece(int move) { return (move >> 16) & 0xf; }
-
-void moveDetail(int move)
+void move::print(int move)
 {
     if (!move)
         return;
 
-    printf("from : %s\n", SQUARE_CHAR[moveFrom(move)]);
-    printf("to : %s\n", SQUARE_CHAR[moveTo(move)]);
-    printf("capture : %c\n", PIECE_CHAR[moveCapturePiece(move)]);
-    printf("promotion : %c\n", PIECE_CHAR[movePromotionPiece(move)]);
+    printf("from : %s\n", SQUARE_CHAR[move::getFrom(move)]);
+    printf("to : %s\n", SQUARE_CHAR[move::getTo(move)]);
+    printf("capture : %c\n", PIECE_CHAR[move::getCapturedPiece(move)]);
+    printf("promotion : %c\n", PIECE_CHAR[move::getPromotionPiece(move)]);
 
-    if (move & EN_PASSANT_FLAG) printf("flag : enPassant\n");
-    if (move & PAWN_START_FLAG) printf("flag : pawn start\n");
-    if (move & CASTLE_FLAG)     printf("flag : castle\n");
+    if (move::isEnPassant(move))  printf("flag : enPassant\n");
+    if (move::isPawnStart(move))  printf("flag : pawn start\n");
+    if (move::isCastle(move))     printf("flag : castle\n");
     printf("\n");
 }
 
@@ -90,10 +81,10 @@ int takeMove() {
     hashSide();
 
     const int move = moveInfo->move;
-    const int from = moveFrom(move);
-    const int to = moveTo(move);
+    const int from = move::getFrom(move);
+    const int to = move::getTo(move);
 
-    if (move & EN_PASSANT_FLAG) {
+    if (move::isEnPassant(move)) {
         if (board->side == WHITE) {
             addPiece(to - 8, PIECE_BP);
         }
@@ -101,7 +92,7 @@ int takeMove() {
             addPiece(to + 8, PIECE_WP);
         }
     }
-    else if (move & CASTLE_FLAG) {
+    else if (move::isCastle(move)) {
         switch (to) {
             case SQ_G1: movePiece(SQ_F1, SQ_H1); break;
             case SQ_C1: movePiece(SQ_D1, SQ_A1); break;
@@ -115,12 +106,12 @@ int takeMove() {
 
 
     movePiece(to, from);
-    if (move & CAPTURE_FLAG) {
-        addPiece(to, moveCapturePiece(move));
+    if (move::getCapturedPiece(move) != 0) {
+        addPiece(to, move::getCapturedPiece(move));
     }
-    if (move & PROMOTION_FLAG) {
+    if (move::getPromotionPiece(move) != 0) {
         removePiece(from);
-        addPiece(from, PIECE_COLOR[movePromotionPiece(move)] == WHITE ? PIECE_WP : PIECE_BP);
+        addPiece(from, PIECE_COLOR[move::getPromotionPiece(move)] == WHITE ? PIECE_WP : PIECE_BP);
     }
 
     return move;
@@ -135,14 +126,14 @@ bool makeMove(int move)
         // error
         return false;
     }
-    const int from = moveFrom(move);
-    const int to = moveTo(move);
+    const int from = move::getFrom(move);
+    const int to = move::getTo(move);
+    const int piece = move::getPiece(move);
     const int side = board->side;
-    const int piece = board->pieces[from];
 
     board->pushMoveToHistory(move);
 
-    if (move & EN_PASSANT_FLAG)
+    if (move::isEnPassant(move))
     {
         if (side == WHITE)
         {
@@ -153,7 +144,7 @@ bool makeMove(int move)
             removePiece(to + 8);
         }
     }
-    else if (move & CASTLE_FLAG)
+    else if (move::isCastle(move))
     {
         switch (to)
         {
@@ -185,7 +176,7 @@ bool makeMove(int move)
     if (piece == PIECE_WP || piece == PIECE_BP)
     {
         board->fiftyMove = 0;
-        if (move & PAWN_START_FLAG)
+        if (move::isPawnStart(move))
         {
             if (side == WHITE)
             {
@@ -199,17 +190,17 @@ bool makeMove(int move)
         }
     }
 
-    if (move & CAPTURE_FLAG)
+    if (move::getCapturedPiece(move) != 0)
     {
         board->fiftyMove = 0;
         removePiece(to);
     }
     movePiece(from, to);
 
-    if (move & PROMOTION_FLAG)
+    if (move::getPromotionPiece(move) != 0)
     {
         removePiece(to);
-        addPiece(to, movePromotionPiece(move));
+        addPiece(to, move::getPromotionPiece(move));
     }
 
     board->side ^= 1;

@@ -77,8 +77,8 @@ static int leastValuableAttacker(U64 attackers, U64 occ, int attackingSide)
 // tracks a local `occ` bitmask, never touches the real board.
 int see(int move)
 {
-    int from = moveFrom(move);
-    int to   = moveTo(move);
+    int from = move::getFrom(move);
+    int to   = move::getTo(move);
 
     int attackerPiece = Board::pieces[from];
     int side           = PIECE_COLOR[attackerPiece];
@@ -87,7 +87,7 @@ int see(int move)
 
     // Handle en passant: captured pawn isn't on `to`.
     int capturedPiece;
-    if (move & EN_PASSANT_FLAG)
+    if (move::isEnPassant(move))
     {
         int capSq = (side == WHITE) ? to - 8 : to + 8;
         capturedPiece = Board::pieces[capSq];

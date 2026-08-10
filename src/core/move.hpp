@@ -1,33 +1,55 @@
-// move.hpp
 #pragma once
 
-// move structure                  set Mask
-// 0000 0000 0000 0000 0011 1111   0x7f          from
-// 0000 0000 0000 1111 1100 0000   0x7f          to
-// 0000 0000 1111 0000 0000 0000   0xf           capture piece
-// 0000 1111 0000 0000 0000 0000   0xf           promoted piece
-// 0001 0000 0000 0000 0000 0000   0x10000       enpassant
-// 0010 0000 0000 0000 0000 0000   0x20000       castle
-// 1000 0000 0000 0000 0000 0000   0x4000000     pawnstart
+#include <cstdint>
 
-// flags 🚩
-constexpr int EN_PASSANT_FLAG  = 0x100000;
-constexpr int CASTLE_FLAG      = 0x200000;
-constexpr int PAWN_START_FLAG  = 0x400000;
+// int encoding:
+// move structure                      set Mask
+// 0000 0000 0000 0000 0000 0000 1111   0x3f            piece moved
+// 0000 0000 0000 0000 0011 1111 0000   0x3f >>  4      from
+// 0000 0000 0000 1111 1100 0000 0000   0x3f >> 10      to
+// 0000 0000 1111 0000 0000 0000 0000   0xf  >> 16      capture piece
+// 0000 1111 0000 0000 0000 0000 0000   0xf  >> 20      promoted piece
+// 0001 0000 0000 0000 0000 0000 0000   0x10000         enpassant
+// 0010 0000 0000 0000 0000 0000 0000   0x20000         castle
+// 1000 0000 0000 0000 0000 0000 0000   0x4000000       pawnstart
 
-constexpr int CAPTURE_FLAG     = 0xf000;
-constexpr int PROMOTION_FLAG   = 0xf0000;
+namespace move {
+    // Masks
+    constexpr int PIECE_MASK         = 0xF;
+    constexpr int SQUARE_MASK        = 0x3F;
+    constexpr int CAPTURE_MASK       = 0xF;
+    constexpr int PROMOTION_MASK     = 0xF;
 
-int buildMove(int from, int to, int capturedPiece, int promotedPiece, int flag);
-int moveFrom(int move);
-int moveTo(int move);
-int moveCapturePiece(int move);
-int movePromotionPiece(int move);
-void moveDetail(int move);
+    // Flags
+    constexpr int EN_PASSANT_FLAG    = 1u << 24;
+    constexpr int CASTLE_FLAG        = 1u << 25;
+    constexpr int PAWN_START_FLAG    = 1u << 26;
 
-void movePiece(int from, int to);
-void addPiece(int sq,int piece);
-void removePiece(int sq);
+
+    inline int getPiece(int m)          { return m & PIECE_MASK;}
+    inline int getFrom(int m)           { return (m >> 4) & SQUARE_MASK;}
+    inline int getTo(int m)             { return (m >> 10) & SQUARE_MASK;}
+    inline int getCapturedPiece(int m)  { return (m >> 16) & CAPTURE_MASK;}
+    inline int getPromotionPiece(int m) { return (m >> 20) & PROMOTION_MASK;}
+    inline bool isEnPassant(int m)      { return m & move::EN_PASSANT_FLAG;}
+    inline bool isCastle(int m)         { return m & move::CASTLE_FLAG;}
+    inline bool isPawnStart(int m)      { return m & move::PAWN_START_FLAG;}
+
+
+    inline int encode(
+        int piece,
+        int from,
+        int to,
+        int capturedPiece,
+        int promotedPiece,
+        int flags
+    ) {
+        return piece | (from << 4) | (to << 10) | 
+               (capturedPiece << 16) | (promotedPiece << 20) | flags;
+    }
+
+    void print(int m);
+}
 
 bool makeMove(int move);
 int takeMove();

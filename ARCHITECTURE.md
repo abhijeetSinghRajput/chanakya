@@ -113,7 +113,7 @@ bit 21      castle flag       (0x200000)
 bit 22      pawn-start flag   (0x400000)
 ```
 
-`buildMove/moveFrom/moveTo/moveCapturePiece/movePromotionPiece` pack/unpack
+`buildMove/moveFrom/moveTo/move::getCapturedPiece/move::getPromotionPiece` pack/unpack
 these. `CAPTURE_FLAG` (0xf000) and `PROMOTION_FLAG` (0xf0000) are bitmasks
 used to test "is this a capture / promotion" without decoding the piece.
 

@@ -233,8 +233,8 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
         int reduction = 0;
         if (
             depth >= 3 && i >= 4 &&
-            !(move & CAPTURE_FLAG) &&
-            !inCheck && !(move & PROMOTION_FLAG)
+            !(move::getCapturedPiece(move) != 0) &&
+            !inCheck && !(move::getPromotionPiece(move) != 0)
         )
         {
             reduction = 1;
@@ -278,7 +278,7 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
                 searchController->fh++;
 
                 // check killer moves
-                if (!(move & CAPTURE_FLAG))
+                if (!(move::getCapturedPiece(move) != 0))
                 {
                     searchController->killers[searchController->ply][1] = searchController->killers[searchController->ply][0];
                     searchController->killers[searchController->ply][0] = move;
@@ -287,8 +287,8 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
                     // If there was a previous move, store this move as a countermove to it
                     int prevMove = board->history[board->ply - 1].move;
                     if (prevMove) {
-                        int prevFrom = moveFrom(prevMove);
-                        int prevTo = moveTo(prevMove);
+                        int prevFrom = move::getFrom(prevMove);
+                        int prevTo = move::getTo(prevMove);
                         searchController->counterMoves[prevFrom][prevTo] = move;
                     }
                 }
@@ -297,10 +297,10 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
                 return beta;
             }
             alpha = score;
-            if (!(move & CAPTURE_FLAG))
+            if (!(move::getCapturedPiece(move) != 0))
             {
-                int piece = board->pieces[moveFrom(move)];
-                int toSq = moveTo(move);
+                int piece = board->pieces[move::getFrom(move)];
+                int toSq = move::getTo(move);
                 searchController->history[piece][toSq] += depth * depth;
             }
         }
@@ -374,7 +374,7 @@ int quiescence(int alpha, int beta, int checkPly)
         // Bad captures score below SCORE_CAPTURE (see addCaptureMove).
         // Skip them here except when evading check, where every legal
         // move counts.
-        if (!expandFull && (move & CAPTURE_FLAG) &&
+        if (!expandFull && (move::getCapturedPiece(move) != 0) &&
             moveList.moves[i].score < SCORE_CAPTURE)
             continue;
 
