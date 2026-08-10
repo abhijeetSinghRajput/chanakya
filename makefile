@@ -10,7 +10,7 @@ else
     MARCH_FLAG =
 endif
 
-CXXFLAGS = -std=c++17 -Wall -Wextra -O3 $(MARCH_FLAG) -flto -DNDEBUG -Isrc -pthread
+CXXFLAGS = -std=c++17 -Wall -Wextra -O3 $(MARCH_FLAG) -flto=auto -DNDEBUG -Isrc -pthread
 EXEC = chanakya
 BUILD_DIR = build
 

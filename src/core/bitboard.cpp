@@ -23,10 +23,10 @@ U64 random_64_fewbits()
 
 U64 Bitboard::rookLookupTable[64][4096] = {};
 U64 Bitboard::bishopLookupTable[64][4096] = {};
-U64 Bitboard::fileMasks[8] = {0ULL};
-U64 Bitboard::rankMasks[8] = {0ULL};
-U64 Bitboard::isolatedPawnMask[64] = {0ULL};
-U64 Bitboard::passedPawnMask[2][64] = {0ULL};
+U64 Bitboard::fileMasks[8] = {};
+U64 Bitboard::rankMasks[8] = {};
+U64 Bitboard::isolatedPawnMask[64] = {};
+U64 Bitboard::passedPawnMask[2][64] = {};
 std::vector<U64> Bitboard::rookBlockers[64];
 std::vector<U64> Bitboard::bishopBlockers[64];
 

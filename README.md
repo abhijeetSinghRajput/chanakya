@@ -1,8 +1,8 @@
 <div align="center">
 
-  <img src="/assets/logo-512.png" alt="Chanakya logo" width="128" height="128" />
+  <img src="/assets/chanakya-logo.png" alt="Chanakya logo" width="128" height="128" />
 
-  <h3>Chanakya (~2500 ELO)</h3>
+  <h3>Chanakya (~2548 ELO)</h3>
 
   <p>
     A Open Source lightweight <strong>chess engine</strong> written in C++
@@ -16,7 +16,7 @@
   <p align="center">
     <img alt="license" src="https://img.shields.io/badge/LICENSE-GPL--3.0-38d430?style=for-the-badge" />
     <img alt="language" src="https://img.shields.io/badge/LANGUAGE-C%2B%2B-0078d4?style=for-the-badge&logo=cplusplus&logoColor=white" />
-    <img alt="elo" src="https://img.shields.io/badge/ELO-2500±20-00a2ff?style=for-the-badge" />
+    <img alt="elo" src="https://img.shields.io/badge/ELO-2548±16-00a2ff?style=for-the-badge" />
     <img alt="uci" src="https://img.shields.io/badge/UCI-COMPATIBLE-38d430?style=for-the-badge" />
   </p>
 
@@ -106,20 +106,20 @@ make
 
 Chanakya has been benchmarked at approximately:
 
-**⭐ ~2499 Elo (± 20.6)** — 1000 games, 60+0.6 time control, using
+**⭐ ~2548 Elo (± 16)** — 1000 games, 60+0.6 time control, using
 cutechess-cli and Ordo's Bayesian anchored rating calculation against
-Stockfish 18 throttled to 2500 Elo.
+Stockfish 18 throttled to 2548 Elo.
 
 | Metric | Value |
 |--------|-------|
-| Rating | **2499 Elo** |
-| Error margin (95% CI) | ± 20.6 |
-| Games played | 1,000 |
-| Opponent | Stockfish 18 @ 2500 Elo |
+| Rating | **2548.4 Elo** |
+| Error margin (95% CI) | ± 16.7 |
+| Games played | 1,441 |
+| Opponent | Stockfish 18 @ 2600 Elo |
 | Time control | 60+0.6 |
 | Rating method | Ordo Bayesian estimation |
 
-White advantage = 41.20 ± 10.68 &nbsp;·&nbsp; Draw rate (equal opponents) = 4.94% ± 0.70
+White advantage = 29.17 ± 8.89 &nbsp;·&nbsp; Draw rate (equal opponents) = 6.76% ± 0.68
 
 
 
@@ -313,7 +313,7 @@ $matchArgs = @(
 & $CUTECHESS $matchArgs 2>&1 | Tee-Object -FilePath "chanakya_selfplay.txt"
 
 # Rate the result:
-# .\ordo.exe -a 2500 -A "SF-2500" -p chanakya_selfplay.pgn -o chanakya_selfplay_rating.txt -W -s 1000 -D
+# .\ordo.exe -a 2548 -A "SF-2548" -p chanakya_selfplay.pgn -o chanakya_selfplay_rating.txt -W -s 1000 -D
 ```
 
 If you're proposing a search or eval change, run your build against the
