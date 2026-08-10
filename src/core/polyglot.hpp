@@ -17,11 +17,27 @@ const U64 castlePolyKeys[4] = {
    0x31D71DCE64B2C310Ull, 0xF165B587DF898190Ull, 0xA57E6339DD2CF3A0Ull, 0x1EF6E6DBB1961EC9Ull,
 };
 
+// polyPieces[PIECE_EMPTY] = -1
+// polyPieces[PIECE_WP]    = 1
+// polyPieces[PIECE_WN]    = 3
+// polyPieces[PIECE_WB]    = 5
+// polyPieces[PIECE_WR]    = 7
+// polyPieces[PIECE_WQ]    = 9
+// polyPieces[PIECE_WK]    = 11
+
+// polyPieces[PIECE_BP]    = 0
+// polyPieces[PIECE_BN]    = 2
+// polyPieces[PIECE_BB]    = 4
+// polyPieces[PIECE_BR]    = 6
+// polyPieces[PIECE_BQ]    = 8
+// polyPieces[PIECE_BK]    = 11
 const int polyPieces[] = {
    -1,
-   1,7,3,5,9,11,
-   0,6,2,4,8,10
+   1,3,5,7,9,11,
+   0,2,4,6,8,10
 };
+
+
 const U64 sidePolyKey = 0xF8D626AAAF278509Ull;
 
 

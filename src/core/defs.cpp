@@ -8,11 +8,11 @@ std::string START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 
 
 const char* PIECE_ICON[] = {
     ".",
-    u8"♙", u8"♖", u8"♘", u8"♗", u8"♕", u8"♔",
-    u8"♟", u8"♜", u8"♞", u8"♝", u8"♛", u8"♚"
+    u8"♙", u8"♘", u8"♗", u8"♖", u8"♕", u8"♔",
+    u8"♟", u8"♞", u8"♝", u8"♜", u8"♛", u8"♚"
 };
-const char PIECE_CHAR[] = ".PRNBQKprnbqk";
-const char PIECE_TYPE[] = ".prnbqkprnbqk";
+const char PIECE_CHAR[] = ".PNBRQKpnbrqk";
+const char PIECE_TYPE[] = ".pnbrqkpnbrqk";
 const char FILE_CHAR[] = "abcdefgh";
 const int  PIECE_COLOR[] = {
     2,
@@ -31,23 +31,23 @@ const char *SQUARE_CHAR[] = {
 };
 const char *PIECE_NAME[] = {
     ".",
-    "wp", "wr", "wn", "wb", "wq", "wk",
-    "bp", "br", "bn", "bb", "bq", "bk"
+    "wp", "wn", "wb", "wr", "wq", "wk",
+    "bp", "bn", "bb", "br", "bq", "bk"
 };
 
 const int pieceValue[13] = {
     VALUE_ZERO,      // empty
     PAWN_VALUE,      // wp
-    ROOK_VALUE,      // wr  (5 pawns)
     KNIGHT_VALUE,    // wn  (approx 3.2 pawns)
     BISHOP_VALUE,    // wb  (approx 3.3 pawns)
+    ROOK_VALUE,      // wr  (5 pawns)
     QUEEN_VALUE,     // wq  (9 pawns)
     KING_VALUE,      // wk  (king has no material value)
     
     PAWN_VALUE,      // bp
-    ROOK_VALUE,      // br
     KNIGHT_VALUE,    // bn
     BISHOP_VALUE,    // bb
+    ROOK_VALUE,      // br
     QUEEN_VALUE,     // bq
     KING_VALUE       // bk
 };
