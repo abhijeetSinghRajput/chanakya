@@ -49,7 +49,7 @@ void handlePosition(std::istringstream &iss)
             {
                 int move = parseMove(token);
                 if (!move) break;
-                makeMove(move);
+                if (!makeMove(move)) break;
             }
             break;  // No need to process more after "moves"
         }
@@ -171,9 +171,8 @@ void UCI()
     std::string input, command;
     std::string positionType, fen;
 
-    while (true)
+    while (std::getline(std::cin, input))
     {
-        std::getline(std::cin, input);
         std::istringstream iss(input);
         iss >> command;
         if (command == "uci")
@@ -242,7 +241,10 @@ void UCI()
                 printf("enter a valid move\n");
                 continue;
             }
-            makeMove(move);
+            if (!makeMove(move)){
+                std::cout << moveStr(move) << " is a Illegal Move" << std::endl;
+                continue;
+            }
             board->print();
 
             // engine move
@@ -264,7 +266,10 @@ void UCI()
             int engineMove = searchPosition();
             if (engineMove)
             {
-                makeMove(engineMove);
+                if (!makeMove(engineMove)){
+                    std::cout << moveStr(move) << " is a Illegal Move" << std::endl;
+                    continue;
+                }
                 board->print();
             }
             else

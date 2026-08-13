@@ -222,18 +222,41 @@ void Board::parseFen(std::string &fen)
         }
     }
 
-    while (fen[++i] == ' ')
-        ; // skip white space
+    while (fen[++i] == ' '); // skip white space
+
+    // enapsant
     if (fen[i] != '-')
     {
         int file = fen[i++] - 'a';
-        int rank = fen[i] - '1';
+        int rank = fen[i++] - '1';
         enPassantSq = fileRank2Sq(file, rank);
     }
     else
     {
         enPassantSq = SQ_NONE;
+        ++i;
     }
+
+    // halfmove clock (fifty-move rule counter). Optional field — many
+    // FENs (especially shortened ones used by puzzle sets, GUIs, etc.)
+    // omit it entirely, so bail out to the fiftyMove=0 that reset()
+    // already set if there's nothing left to parse.
+    fiftyMove = 0;
+    if (i < (int)fen.size())
+    {
+        while (i < (int)fen.size() && fen[i] == ' ') ++i;
+        while (i < (int)fen.size() && isdigit(fen[i]))
+        {
+            fiftyMove = fiftyMove * 10 + (fen[i] - '0');
+            ++i;
+        }
+    }
+
+    // Fullmove number follows but isn't stored on Board — ply is
+    // derived from moves actually played after this position is set,
+    // not from the FEN's fullmove field, so it's intentionally
+    // discarded here.
+
     updateMaterial();
     bitboard->initBoard(this);
 
@@ -311,7 +334,7 @@ std::string Board::getFen()
     fen += ' ';
     fen += std::to_string(fiftyMove);
     fen += ' ';
-    fen += std::to_string((ply / 2) + 1);
+    fen += std::to_string(1 + (ply - (side == BLACK)) / 2);
 
     return fen;
 }
