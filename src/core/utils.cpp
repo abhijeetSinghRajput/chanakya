@@ -2,6 +2,7 @@
 #include "core/zobristKeys.hpp"
 #include "core/movegen.hpp"
 #include "core/move.hpp"
+#include "eval/eval_nnue.hpp"
 #include <iostream>
 
 void hashPiece(int sq, int piece)
@@ -145,6 +146,8 @@ int materialDraw()
 void newGame()
 {
     board->parseFen(START_FEN);
+    // call after every parseFen (full refresh, not incremental)
+    resetNNUEAccumulator();
     // more
 }
 

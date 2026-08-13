@@ -5,6 +5,7 @@
 #include "core/uci.hpp"
 #include "core/utils.hpp"
 #include "core/polyglot.hpp"
+#include "eval/eval_nnue.hpp"
 
 using namespace std;
 
@@ -25,7 +26,8 @@ int main(int argc, char* argv[])
     cout << " by Abhijeet Singh Rajput (Mr. Codium)"          << endl;
     cout << "=============================================="  << endl;
     cout << "Type 'help' for commands, 'uci' for UCI mode.\n" << endl;
-
+    
+    initNNUE();
     string path = "./performance.bin";
     newGame();
     loadPolyBook(path);

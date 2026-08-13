@@ -10,6 +10,7 @@
 #include "core/move.hpp"
 #include "core/polyglot.hpp"
 #include "eval/evaluation.hpp"
+#include "eval/eval_nnue.hpp"
 #include "search/search.hpp"
 #include "search/transpositionTable.hpp"
 
@@ -25,6 +26,7 @@ void handlePosition(std::istringstream &iss)
     if (positionType == "startpos")
     {
         board->parseFen(START_FEN);
+        resetNNUEAccumulator();
     }
     else if (positionType == "fen")
     {
@@ -38,6 +40,7 @@ void handlePosition(std::istringstream &iss)
         
         // std::cout << "fen : " << fen << std::endl; // todo 
         board->parseFen(fen);
+        resetNNUEAccumulator();
     }
 
     // Now read remaining tokens (should be "moves" if present)
@@ -283,7 +286,7 @@ void UCI()
         else if (command == "eval")
         {
             std::cout << "evalscore "
-                    << evalPosition()
+                    << eval_trace()
                     << std::endl;
         }
         if(command == "help" || command == "--help" || command == "-help" || command == "?"){

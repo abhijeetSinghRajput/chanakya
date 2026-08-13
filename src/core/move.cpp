@@ -1,6 +1,14 @@
 #include "core/move.hpp"
 #include "core/utils.hpp"
 #include "core/bitboard.hpp"
+#include "eval/eval_nnue.hpp"
+#include "../types.h"
+#include "../position.h"
+
+#include <iostream>
+
+Stockfish::DirtyPiece pendingDP;
+bool recordingDirty = false;
 
 void move::print(int move)
 {
@@ -18,7 +26,7 @@ void move::print(int move)
     printf("\n");
 }
 
-void movePiece(int from, int to)
+void move::movePiece(int from, int to)
 {
     int piece = board->pieces[from];
 
@@ -28,14 +36,21 @@ void movePiece(int from, int to)
     hashPiece(to, piece);
     board->pieces[to] = piece;
 
-    bitboard->movePiece(piece, from, to);   
+    bitboard->movePiece(piece, from, to); 
+    
+    if (recordingDirty) {
+        int i = pendingDP.dirty_num++;
+        pendingDP.piece[i] = Stockfish::toSFPiece(piece);
+        pendingDP.from[i]  = (Stockfish::Square)from;
+        pendingDP.to[i]    = (Stockfish::Square)to;
+    }
 }
 
-void addPiece(int sq, int piece)
+void move::addPiece(int sq, int piece)
 {
     // Removed the "if already occupied" defensive check: it was a dead
     // branch (empty body) that still cost a compare on every single
-    // addPiece call - millions of times per second in make/unmake.
+    // move::addPiece call - millions of times per second in make/unmake.
     // Callers already guarantee sq is empty before calling this.
     hashPiece(sq, piece);
     board->pieces[sq] = piece;
@@ -43,9 +58,16 @@ void addPiece(int sq, int piece)
     board->pieceCount[piece]++;
 
     bitboard->setBit(piece, sq);
+
+    if (recordingDirty) {
+        int i = pendingDP.dirty_num++;
+        pendingDP.piece[i] = Stockfish::toSFPiece(piece);
+        pendingDP.from[i]  = Stockfish::SQ_NONE;
+        pendingDP.to[i]    = (Stockfish::Square)sq;
+    }
 }
 
-void removePiece(int sq)
+void move::removePiece(int sq)
 {
     int piece = board->pieces[sq];
     hashPiece(sq, piece);
@@ -54,6 +76,13 @@ void removePiece(int sq)
     board->pieceCount[piece]--;
 
     bitboard->clearBit(piece, sq);
+
+    if (recordingDirty) {
+        int i = pendingDP.dirty_num++;
+        pendingDP.piece[i] = Stockfish::toSFPiece(piece);
+        pendingDP.from[i]  = (Stockfish::Square)sq;
+        pendingDP.to[i]    = Stockfish::SQ_NONE;
+    }
 }
 
 
@@ -61,6 +90,9 @@ int takeMove() {
     if (board->ply == 0) {
         return 0;
     }
+
+    recordingDirty = false;
+    nnuePop();
 
     MoveInfo *moveInfo = board->popMoveFromHistory(); 
     if (board->enPassantSq != SQ_NONE) {
@@ -86,32 +118,32 @@ int takeMove() {
 
     if (move::isEnPassant(move)) {
         if (board->side == WHITE) {
-            addPiece(to - 8, PIECE_BP);
+            move::addPiece(to - 8, PIECE_BP);
         }
         else {
-            addPiece(to + 8, PIECE_WP);
+            move::addPiece(to + 8, PIECE_WP);
         }
     }
     else if (move::isCastle(move)) {
         switch (to) {
-            case SQ_G1: movePiece(SQ_F1, SQ_H1); break;
-            case SQ_C1: movePiece(SQ_D1, SQ_A1); break;
+            case SQ_G1: move::movePiece(SQ_F1, SQ_H1); break;
+            case SQ_C1: move::movePiece(SQ_D1, SQ_A1); break;
 
-            case SQ_G8: movePiece(SQ_F8, SQ_H8); break;
-            case SQ_C8: movePiece(SQ_D8, SQ_A8); break;
+            case SQ_G8: move::movePiece(SQ_F8, SQ_H8); break;
+            case SQ_C8: move::movePiece(SQ_D8, SQ_A8); break;
 
             default: break;
         }
     }
 
 
-    movePiece(to, from);
+    move::movePiece(to, from);
     if (move::getCapturedPiece(move) != 0) {
-        addPiece(to, move::getCapturedPiece(move));
+        move::addPiece(to, move::getCapturedPiece(move));
     }
     if (move::getPromotionPiece(move) != 0) {
-        removePiece(from);
-        addPiece(from, PIECE_COLOR[move::getPromotionPiece(move)] == WHITE ? PIECE_WP : PIECE_BP);
+        move::removePiece(from);
+        move::addPiece(from, PIECE_COLOR[move::getPromotionPiece(move)] == WHITE ? PIECE_WP : PIECE_BP);
     }
 
     return move;
@@ -123,52 +155,45 @@ bool makeMove(int move)
 {
     if (!move)
     {
-        // error
         return false;
     }
+
     const int from = move::getFrom(move);
     const int to = move::getTo(move);
     const int piece = move::getPiece(move);
     const int side = board->side;
+
+    // Reserve dirty[0] for the moving piece's own from->to, exactly like
+    // Stockfish's Position::do_move (dp.dirty_num = 1 up front; slot 0
+    // is always the actually-moving piece — the king for castling too,
+    // since our move encoding already stores the king's real destination
+    // in `to`, unlike Stockfish's Chess960 "king captures rook" encoding
+    // which needs a special detour). Everything else (captures,
+    // castling's rook, promotions) appends starting at slot 1.
+    pendingDP.dirty_num = 1;
+    pendingDP.piece[0]  = Stockfish::toSFPiece(piece);
+    pendingDP.from[0]   = (Stockfish::Square)from;
+    pendingDP.to[0]     = (Stockfish::Square)to;
+    recordingDirty = true; // todo true
 
     board->pushMoveToHistory(move);
 
     if (move::isEnPassant(move))
     {
         if (side == WHITE)
-        {
-            removePiece(to - 8);
-        }
+            move::removePiece(to - 8);
         else
-        {
-            removePiece(to + 8);
-        }
+            move::removePiece(to + 8);
     }
-    else if (move::isCastle(move))
-    {
-        switch (to)
-        {
-            case SQ_G1: movePiece(SQ_H1, SQ_F1); break;
-            case SQ_C1: movePiece(SQ_A1, SQ_D1); break;
 
-            case SQ_G8: movePiece(SQ_H8, SQ_F8); break;
-            case SQ_C8: movePiece(SQ_A8, SQ_D8); break;
-
-            default: break;
-        }
-    }
-    // hash out
     if (board->enPassantSq != SQ_NONE)
-    {
         hashEnPassant();
-    }
     hashCastle();
 
     board->castlePermission &= CASTLE_PERMISSION[from];
     board->castlePermission &= CASTLE_PERMISSION[to];
     board->enPassantSq = SQ_NONE;
 
-    // hash in
     hashCastle();
 
     board->fiftyMove++;
@@ -178,14 +203,7 @@ bool makeMove(int move)
         board->fiftyMove = 0;
         if (move::isPawnStart(move))
         {
-            if (side == WHITE)
-            {
-                board->enPassantSq = from + 8;
-            }
-            else
-            {
-                board->enPassantSq = from - 8;
-            }
+            board->enPassantSq = (side == WHITE) ? from + 8 : from - 8;
             hashEnPassant();
         }
     }
@@ -193,18 +211,62 @@ bool makeMove(int move)
     if (move::getCapturedPiece(move) != 0)
     {
         board->fiftyMove = 0;
-        removePiece(to);
+        move::removePiece(to);
     }
-    movePiece(from, to);
 
     if (move::getPromotionPiece(move) != 0)
     {
-        removePiece(to);
-        addPiece(to, move::getPromotionPiece(move));
+        // Promotion is never a king move. If there's no capture, dirty_num
+        // is currently 1 (just the bogus reserved slot-0 "pawn moved"
+        // entry from the top of this function) — discard it entirely. If
+        // there IS a capture, dirty_num is currently 2 (reserved slot 0,
+        // plus the capture removal appended just above) — keep the capture
+        // entry but discard the bogus slot 0 by shifting it down.
+        if (move::getCapturedPiece(move) != 0)
+        {
+            // Overwrite the bogus reserved slot[0] with the capture entry
+            // that's currently sitting in slot[1], then continue appending
+            // from slot[1] onward.
+            pendingDP.piece[0] = pendingDP.piece[1];
+            pendingDP.from[0]  = pendingDP.from[1];
+            pendingDP.to[0]    = pendingDP.to[1];
+            pendingDP.dirty_num = 1;
+        }
+        else
+        {
+            pendingDP.dirty_num = 0;
+        }
+
+        move::removePiece(from);
+        move::addPiece(to, move::getPromotionPiece(move));
+    }
+    else
+    {
+        // The piece's own from->to already occupies dirty[0] (reserved
+        // above) — perform the raw board mutation without letting
+        // move::movePiece append a duplicate entry.
+        recordingDirty = false;
+        move::movePiece(from, to);
+        recordingDirty = true; // todo true
+
+        if (move::isCastle(move))
+        {
+            switch (to)
+            {
+                case SQ_G1: move::movePiece(SQ_H1, SQ_F1); break;
+                case SQ_C1: move::movePiece(SQ_A1, SQ_D1); break;
+                case SQ_G8: move::movePiece(SQ_H8, SQ_F8); break;
+                case SQ_C8: move::movePiece(SQ_A8, SQ_D8); break;
+                default: break;
+            }
+        }
     }
 
     board->side ^= 1;
     hashSide();
+
+    recordingDirty = false;
+    nnuePush();
 
     int kingOnSq = __builtin_ctzll(bitboard->pieces[Kings[side]]);
 
@@ -215,14 +277,8 @@ bool makeMove(int move)
     }
 
     int enemyKingOnSq = __builtin_ctzll(bitboard->pieces[Kings[board->side]]);
-    if (isUnderAttack(enemyKingOnSq, side))
-    {
-        board->checkSq = enemyKingOnSq;
-    }
-    else
-    {
-        board->checkSq = SQ_NONE;
-    }
+    board->checkSq = isUnderAttack(enemyKingOnSq, side) ? enemyKingOnSq : SQ_NONE;
+
     return true;
 }
 

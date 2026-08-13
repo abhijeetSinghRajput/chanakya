@@ -8,7 +8,7 @@
 #include "core/movegen.hpp"
 #include "core/utils.hpp"
 #include "core/polyglot.hpp"
-#include "eval/evaluation.hpp"
+#include "eval/eval_nnue.hpp"
 #include "search/transpositionTable.hpp"
 #include "search/see.hpp"
 
@@ -143,7 +143,7 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
 
     if (searchController->ply >= MAX_DEPTH)
     {
-        return evalPosition();
+        return evalPositionNNUE();
     }
 
     bool inCheck = board->checkSq != SQ_NONE;
@@ -154,7 +154,7 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
     // Reverse futility pruning
     if (!inCheck && depth <= 6 && abs(beta) < MATE)
     {
-        int staticEval = evalPosition();
+        int staticEval = evalPositionNNUE();
         int margin = 85 * depth;
         if (staticEval - margin >= beta)
             return staticEval - margin;
@@ -341,7 +341,7 @@ int quiescence(int alpha, int beta, int checkPly)
         return 0;
 
     if (searchController->ply >= MAX_DEPTH)
-        return evalPosition();
+        return evalPositionNNUE();
 
     const int MAX_QCHECK_PLY = 8;
     bool inCheck = board->checkSq != SQ_NONE;
@@ -351,7 +351,7 @@ int quiescence(int alpha, int beta, int checkPly)
 
     if (!expandFull)
     {
-        score = evalPosition();
+        score = evalPositionNNUE();
         if (score >= beta) return beta;
 
         // Delta pruning: even winning a queen can't save this node, skip captures

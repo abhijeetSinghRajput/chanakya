@@ -49,6 +49,10 @@ namespace move {
     }
 
     void print(int m);
+    void movePiece(int from, int to);
+    void addPiece(int sq, int piece);
+    void removePiece(int sq);
+
 }
 
 bool makeMove(int move);

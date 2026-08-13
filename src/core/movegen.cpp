@@ -111,8 +111,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
 
         while (pushQuiet)
         {
-            int to = __builtin_ctzll(pushQuiet);
-            pushQuiet &= pushQuiet - 1;
+            int to = pop_lsb(pushQuiet);
             addQuietMove(
                 moveList,
                 move::encode(PIECE_WP, to - 8, to, 0, 0, 0)
@@ -120,8 +119,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
         }
         while (doublePush)
         {
-            int to = __builtin_ctzll(doublePush);
-            doublePush &= doublePush - 1;
+            int to = pop_lsb(doublePush);
             addQuietMove(
                 moveList,
                 move::encode(PIECE_WP, to - 16, to, 0, 0, move::PAWN_START_FLAG)
@@ -129,8 +127,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
         }
         while (pushPromo)
         {
-            int to = __builtin_ctzll(pushPromo);
-            pushPromo &= pushPromo - 1;
+            int to = pop_lsb(pushPromo);
             int from = to - 8;
 
             addQuietMove(
@@ -162,8 +159,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
 
     while (captNEQuiet)
     {
-        int to = __builtin_ctzll(captNEQuiet);
-        captNEQuiet &= captNEQuiet - 1;
+        int to = pop_lsb(captNEQuiet);
 
         addCaptureMove(
             moveList,
@@ -172,8 +168,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
     }
     while (captNEPromo)
     {
-        int to = __builtin_ctzll(captNEPromo);
-        captNEPromo &= captNEPromo - 1;
+        int to = pop_lsb(captNEPromo);
         int from = to - 9;
 
         int cap = board->pieces[to];
@@ -196,8 +191,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
     }
     while (captNWQuiet)
     {
-        int to = __builtin_ctzll(captNWQuiet);
-        captNWQuiet &= captNWQuiet - 1;
+        int to = pop_lsb(captNWQuiet);
 
         addCaptureMove(
             moveList,
@@ -206,8 +200,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
     }
     while (captNWPromo)
     {
-        int to = __builtin_ctzll(captNWPromo);
-        captNWPromo &= captNWPromo - 1;
+        int to = pop_lsb(captNWPromo);
         int from = to - 7;
 
         int cap = board->pieces[to];
@@ -236,8 +229,7 @@ void genWhitePawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
         U64 epPawns = whitePawns;
         while (epPawns)
         {
-            int sq64 = __builtin_ctzll(epPawns);
-            epPawns &= epPawns - 1;
+            int sq64 = pop_lsb(epPawns);
             int sq = sq64;
 
             if (fileOf(sq) < FILE_H && sq + 9 == board->enPassantSq)
@@ -268,8 +260,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
 
         while (pushQuiet)
         {
-            int to = __builtin_ctzll(pushQuiet);
-            pushQuiet &= pushQuiet - 1;
+            int to = pop_lsb(pushQuiet);
             addQuietMove(
                 moveList,
                 move::encode(PIECE_BP, to + 8, to, 0, 0, 0)
@@ -277,8 +268,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
         }
         while (doublePush)
         {
-            int to = __builtin_ctzll(doublePush);
-            doublePush &= doublePush - 1;
+            int to = pop_lsb(doublePush);
             addQuietMove(
                 moveList,
                 move::encode(PIECE_BP, to + 16, to, 0, 0, move::PAWN_START_FLAG)
@@ -286,8 +276,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
         }
         while (pushPromo)
         {
-            int to = __builtin_ctzll(pushPromo);
-            pushPromo &= pushPromo - 1;
+            int to = pop_lsb(pushPromo);
             int from = to + 8;
 
             addQuietMove(
@@ -319,8 +308,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
 
     while (captSWQuiet)
     {
-        int to = __builtin_ctzll(captSWQuiet);
-        captSWQuiet &= captSWQuiet - 1;
+        int to = pop_lsb(captSWQuiet);
 
         addCaptureMove(
             moveList,
@@ -329,8 +317,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
     }
     while (captSWPromo)
     {
-        int to = __builtin_ctzll(captSWPromo);
-        captSWPromo &= captSWPromo - 1;
+        int to = pop_lsb(captSWPromo);
         int from = to + 9;
 
         int cap = board->pieces[to];
@@ -353,8 +340,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
     }
     while (captSEQuiet)
     {
-        int to = __builtin_ctzll(captSEQuiet);
-        captSEQuiet &= captSEQuiet - 1;
+        int to = pop_lsb(captSEQuiet);
 
         addCaptureMove(
             moveList,
@@ -363,8 +349,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
     }
     while (captSEPromo)
     {
-        int to = __builtin_ctzll(captSEPromo);
-        captSEPromo &= captSEPromo - 1;
+        int to = pop_lsb(captSEPromo);
         int from = to + 7;
 
         int cap = board->pieces[to];
@@ -391,8 +376,7 @@ void genBlackPawnMoves(MoveList &moveList, U64 empty, U64 enemy, bool capturesOn
         U64 epPawns = blackPawns;
         while (epPawns)
         {
-            int sq64 = __builtin_ctzll(epPawns);
-            epPawns &= epPawns - 1;
+            int sq64 = pop_lsb(epPawns);
             int sq = sq64;
 
             if (fileOf(sq) > FILE_A && sq - 9 == board->enPassantSq)
@@ -425,16 +409,14 @@ void genNonSlidingMoves(MoveList &moveList, bool capturesOnly)
 
         while (pieceBitboard)
         {
-            int sq = __builtin_ctzll(pieceBitboard);
-            pieceBitboard &= pieceBitboard - 1;
+            int sq = pop_lsb(pieceBitboard);
 
             U64 attacksPattern = (PIECE_TYPE[piece] == 'n') ? bitboard->knightAttacks[sq] : bitboard->kingAttacks[sq];
             attacksPattern &= ~friendlyPiecesBitboard;
 
             while (attacksPattern)
             {
-                int targetSq = __builtin_ctzll(attacksPattern);
-                attacksPattern &= attacksPattern - 1;
+                int targetSq = pop_lsb(attacksPattern);
 
                 if (enemyPiecesBitboard & (1ULL << targetSq))
                 {
@@ -465,8 +447,7 @@ void genSlidingMoves(MoveList &moveList, bool capturesOnly)
         U64 pieceBitboard = bitboard->pieces[piece];
         while (pieceBitboard)
         {
-            int sq = __builtin_ctzll(pieceBitboard);
-            pieceBitboard &= pieceBitboard - 1;
+            int sq = pop_lsb(pieceBitboard);
             U64 attacksPattern = 0ULL;
 
             switch (PIECE_TYPE[piece])
@@ -487,8 +468,7 @@ void genSlidingMoves(MoveList &moveList, bool capturesOnly)
 
             while (attacksPattern)
             {
-                int targetSq = __builtin_ctzll(attacksPattern);
-                attacksPattern &= attacksPattern - 1;
+                int targetSq = pop_lsb(attacksPattern);
 
                 if (enemyPiecesBitboard & (1ULL << targetSq))
                 {

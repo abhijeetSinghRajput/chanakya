@@ -70,4 +70,11 @@ public:
     U64 getPieces(int side);
 };
 
+inline int pop_lsb(U64& bb)
+{
+    int sq = __builtin_ctzll(bb);
+    bb &= bb - 1;
+    return sq;
+}
+
 extern Bitboard *bitboard;

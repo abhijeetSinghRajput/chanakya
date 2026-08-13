@@ -16,8 +16,8 @@ const char PIECE_TYPE[] = ".pnbrqkpnbrqk";
 const char FILE_CHAR[] = "abcdefgh";
 const int  PIECE_COLOR[] = {
     2,
-    0, 0, 0, 0, 0, 0,
-    1, 1, 1, 1, 1, 1,
+    WHITE, WHITE, WHITE, WHITE, WHITE, WHITE,
+    BLACK, BLACK, BLACK, BLACK, BLACK, BLACK,
 };
 const char *SQUARE_CHAR[] = {
     "a1", "b1", "c1", "d1", "e1", "f1", "g1", "h1",
