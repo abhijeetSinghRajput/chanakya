@@ -152,7 +152,7 @@ void handleOptions(std::istringstream &iss)
             iss >> optionValue;
         }
     }
-    if (optionName == "usebook")
+    if (optionName == "UseBook")
     {
         searchController->useBook = (optionValue == "true") ? true : false;
         if (searchController->useBook)
@@ -174,17 +174,17 @@ void UCI()
     std::string input, command;
     std::string positionType, fen;
 
-    while (true)
+    while (std::getline(std::cin, input))
     {
-        std::getline(std::cin, input);
         std::istringstream iss(input);
         iss >> command;
+        
         if (command == "uci")
         {
             std::cout << "id name " << name << std::endl;
             std::cout << "id author " << author << std::endl;
             std::cout << "option name Hash type spin default 16 min 1 max 4096\n";
-            std::cout << "option name usebook type check default " 
+            std::cout << "option name UseBook type check default " 
                       << (searchController->useBook ? "true" : "false") 
                       << std::endl;
 

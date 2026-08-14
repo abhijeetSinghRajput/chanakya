@@ -13,7 +13,7 @@ CXX = g++
 ARCH := $(shell uname -m)
 ifeq ($(filter $(ARCH),x86_64 amd64),$(ARCH))
     MARCH_FLAG = -march=x86-64-v3
-    SIMD_FLAG  = -DUSE_AVX2
+    SIMD_FLAG  = -DUSE_SSE2 -DUSE_SSSE3 -DUSE_SSE41 -DUSE_AVX2
 else
     MARCH_FLAG =
     SIMD_FLAG  = -DUSE_NEON

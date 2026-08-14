@@ -249,37 +249,6 @@ void update_accumulator_incremental(
     }
     else
     {
-        if (added.size() < 1 || added.size() > 2 ||
-            removed.size() < 1 || removed.size() > 2)
-        {
-            std::cout << "\n[dbg] === INVALID NNUE DIRTY PIECE ===\n";
-
-            std::cout << "[dbg] Direction: "
-                    << (Forward ? "FORWARD" : "BACKWARD")
-                    << '\n';
-
-            std::cout << "[dbg] added.size(): " << added.size() << '\n';
-            std::cout << "[dbg] removed.size(): " << removed.size() << '\n';
-
-            std::cout << "[dbg] dirtyPiece.dirty_num: "
-                    << target_state.dirtyPiece.dirty_num
-                    << '\n';
-
-            for (int i = 0; i < target_state.dirtyPiece.dirty_num; ++i)
-            {
-                std::cout
-                    << "[dbg] "
-                    << "piece[" << i << "] = "
-                    << target_state.dirtyPiece.piece[i]
-                    << " from=" << target_state.dirtyPiece.from[i]
-                    << " to=" << target_state.dirtyPiece.to[i]
-                    << '\n';
-            }
-            Stockfish::Position* pos;
-            pos->printMoves();
-            std::abort();
-        }
-
         assert(added.size() == 1 || added.size() == 2);
         assert(removed.size() == 1 || removed.size() == 2);
 
