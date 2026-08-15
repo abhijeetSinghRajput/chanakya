@@ -20,7 +20,7 @@
 
 #include "half_ka_v2_hm.h"
 
-#include "../../bitboard.h"
+#include "../../misc.h"
 #include "../../position.h"
 #include "../../types.h"
 #include "../nnue_accumulator.h"

@@ -22,7 +22,7 @@
 #include <initializer_list>
 #include <memory>
 
-#include "../bitboard.h"
+#include "../misc.h"
 #include "../position.h"
 #include "../types.h"
 #include "network.h"

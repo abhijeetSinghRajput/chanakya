@@ -19,7 +19,6 @@
 #ifndef MISC_H_INCLUDED
 #define MISC_H_INCLUDED
 
-#include <algorithm>
 #include <array>
 #include <cassert>
 #include <chrono>
@@ -32,23 +31,27 @@
 #include <string_view>
 #include <vector>
 
+#include "types.h"
+
 #define stringify2(x) #x
 #define stringify(x) stringify2(x)
 
 namespace Stockfish {
+using Bitboard = uint64_t;
+
+inline int popcount(Bitboard b) {
+    return __builtin_popcountll(b);
+}
+
+inline Square pop_lsb(Bitboard& b) {
+    Square s = (Square)__builtin_ctzll(b);
+    b &= b - 1;
+    return s;
+}
 
 std::string engine_version_info();
 std::string engine_info(bool to_uci = false);
 std::string compiler_info();
-
-// Preloads the given address in L1/L2 cache. This is a non-blocking
-// function that doesn't stall the CPU waiting for data to be loaded from memory,
-// which can be quite slow.
-void prefetch(const void* addr);
-
-void start_logger(const std::string& fname);
-
-size_t str_to_size_t(const std::string& s);
 
 #if defined(__linux__)
 
@@ -66,14 +69,6 @@ struct PipeDeleter {
 // Reads the file as bytes.
 // Returns std::nullopt if the file does not exist.
 std::optional<std::string> read_file_to_string(const std::string& path);
-
-void dbg_hit_on(bool cond, int slot = 0);
-void dbg_mean_of(int64_t value, int slot = 0);
-void dbg_stdev_of(int64_t value, int slot = 0);
-void dbg_extremes_of(int64_t value, int slot = 0);
-void dbg_correl_of(int64_t value1, int64_t value2, int slot = 0);
-void dbg_print();
-void dbg_clear();
 
 using TimePoint = std::chrono::milliseconds::rep;  // A value in milliseconds
 static_assert(sizeof(TimePoint) == sizeof(int64_t), "TimePoint should be 64 bits");
@@ -105,9 +100,6 @@ inline std::vector<std::string_view> split(std::string_view s, std::string_view 
     return res;
 }
 
-void remove_whitespace(std::string& s);
-bool is_whitespace(std::string_view s);
-
 enum SyncCout {
     IO_LOCK,
     IO_UNLOCK
@@ -116,9 +108,6 @@ std::ostream& operator<<(std::ostream&, SyncCout);
 
 #define sync_cout std::cout << IO_LOCK
 #define sync_endl std::endl << IO_UNLOCK
-
-void sync_cout_start();
-void sync_cout_end();
 
 // True if and only if the binary is compiled on a little-endian machine
 static inline const std::uint16_t Le             = 1;
@@ -303,19 +292,6 @@ struct CommandLine {
     int    argc;
     char** argv;
 };
-
-namespace Utility {
-
-template<typename T, typename Predicate>
-void move_to_front(std::vector<T>& vec, Predicate pred) {
-    auto it = std::find_if(vec.begin(), vec.end(), pred);
-
-    if (it != vec.end())
-    {
-        std::rotate(vec.begin(), it, it + 1);
-    }
-}
-}
 
 }  // namespace Stockfish
 

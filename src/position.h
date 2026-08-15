@@ -106,13 +106,6 @@ public:
 
 
     int rule50_count() const { return board->fiftyMove; }
-
-    // debug
-    void printMoves(){
-        for(int i = 0; i<board->ply; ++i){
-            std::cout << moveStr(board->history[i].move) << std::endl;
-        }
-    }
 };
 
 }  // namespace Stockfish
