@@ -46,13 +46,15 @@ void resetNNUEAccumulator() {
 }
 
 
-int eval_trace() {
+EvalTrace computeEvalTrace() {
+
+    EvalTrace t{};
 
     if (board->checkSq != SQ_NONE)
     {
         // or whatever sentinel your search treats as "don't trust this"
-        std::cout << "Final evaluation: none (in check)\n";
-        return VALUE_ZERO;  
+        t.inCheck = true;
+        return t;  
     }
 
     // ------------------------------------------------------------
@@ -166,38 +168,14 @@ int eval_trace() {
     // ------------------------------------------------------------
     // Debug: match Stockfish evaluate.cpp
     // ------------------------------------------------------------
-    std::cerr
-        << "[dbg] smallNet=" << smallNet
-        << " psqt=" << psqt
-        << " positional=" << positional
-        << " nnue=" << nnue
-        << " complexity=" << complexity
-        << " material=" << material
-        << " fiftyMove=" << nnuePos.rule50_count()
-        << std::endl;
-
-
     int finalValue =
         (nnue * (77777 + material)
          + optimism * (7777 + material))
         / 77777;
 
-
-    std::cerr
-        << "[dbg] finalValue(before rule50)="
-        << finalValue
-        << std::endl;
-
-
     // Use the adapter Position directly, same as Stockfish
     finalValue -=
         finalValue * nnuePos.rule50_count() / 212;
-
-
-    std::cerr
-        << "[dbg] finalValue(after rule50)="
-        << finalValue
-        << std::endl;
 
 
     // ------------------------------------------------------------
@@ -213,37 +191,28 @@ int eval_trace() {
             whiteFinal,
             nnuePos
         );
-
-
-    // ------------------------------------------------------------
-    // Stockfish-style output
-    // ------------------------------------------------------------
-    std::cout << std::fixed << std::setprecision(2);
-
-    std::cout
-        << "NNUE evaluation        "
-        << std::showpos
-        << std::setw(5)
-        << (nnueCp / 100.0)
-        << " (white side)\n";
-
-    std::cout
-        << "Final evaluation       "
-        << std::showpos
-        << std::setw(5)
-        << (finalCp / 100.0)
-        << " (white side) [with scaled NNUE, ...]\n";
-
-    std::cout << std::noshowpos;
-
+    
+    t.finalCp = finalCp;
+    t.nnueCp = nnueCp;
+    t.simpleEval = simple_eval(nnuePos, nnuePos.side_to_move());
+    t.finalValue = finalValue;
 
     // ------------------------------------------------------------
     // Return evaluation from side-to-move perspective
     // ------------------------------------------------------------
-    return finalValue;
+    return t;
 }
 
+int eval_trace()
+{
+    EvalTrace t = computeEvalTrace();
+    if (t.inCheck) { std::cout << "Final evaluation: none (in check)\n"; return VALUE_ZERO; }
 
+    std::cout << "NNUE evaluation   " << std::showpos << (t.nnueCp / 100.0) << " (white side)\n";
+    std::cout << "Final evaluation  " << std::showpos << (t.finalCp / 100.0) << " (white side)\n";
+    std::cout << std::noshowpos;
+    return t.finalValue;  // or reconstruct finalValue if callers need side-to-move Value specifically
+}
 
 int evalPositionNNUE() {
 

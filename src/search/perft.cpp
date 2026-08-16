@@ -3,10 +3,13 @@
 #include "core/move.hpp"
 #include "core/movegen.hpp"
 #include "core/board.hpp"
+#include "eval/eval_nnue.hpp"
+
 #include <vector>
 #include <iomanip>
 #include <iostream>
 #include <locale>
+#include <fstream>
 
 // Custom facet so integers/doubles print with comma thousands-separators
 struct comma_numpunct : std::numpunct<char>
@@ -16,9 +19,25 @@ protected:
     std::string do_grouping() const override { return "\3"; }
 };
 
+static std::ofstream* g_evalCsv = nullptr;
+bool record_nnue = true;
+
 U64 perft(int depth)
 {
-    if (depth <= 0) return 1;
+    if (depth <= 0) {
+        if (g_evalCsv && record_nnue)
+        {
+            EvalTrace t = computeEvalTrace();
+            *g_evalCsv << '"' << board->getFen() << "\","
+                       << t.nnueCp << ','
+                       << t.finalCp << ','
+                       << t.simpleEval << ','
+                       << t.inCheck << '\n';
+        }
+        return 1;
+    }
+
+    const bool trackNNUE = (g_evalCsv != nullptr);
 
     MoveList moves;
     generateMoves(moves);
@@ -26,13 +45,23 @@ U64 perft(int depth)
     for (int i = 0; i < moves.count; ++i)
     {
         int move = moves.moves[i].move;
-        if (makeMove(move) == false)
+        if (makeMove(move, trackNNUE) == false)
             continue;
 
         count += perft(depth - 1);
-        takeMove();
+        takeMove(trackNNUE);
     }
     return count;
+}
+
+void perftEvalToCSV(int depth, const std::string& filename)
+{
+    std::ofstream out(filename);
+    out << "fen,nnue_cp,final_cp,static_cp,in_check\n";
+    g_evalCsv = &out;
+    resetNNUEAccumulator();   // establish a correct baseline before the first incremental push
+    perft(depth);
+    g_evalCsv = nullptr;
 }
 
 void perftTest(int depth)

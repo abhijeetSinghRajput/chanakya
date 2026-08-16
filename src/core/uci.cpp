@@ -52,11 +52,13 @@ void handlePosition(std::istringstream &iss)
             {
                 int move = parseMove(token);
                 if (!move) break;
-                makeMove(move);
+                if (makeMove(move) == false) break;
             }
             break;  // No need to process more after "moves"
         }
     }
+
+    resetNNUEAccumulator();
 }
 
 void handleSearch(std::istringstream &iss)
@@ -68,9 +70,25 @@ void handleSearch(std::istringstream &iss)
     {
         if (token == "depth")
             iss >> depth;
-        else if (token == "perft"){
+        else if (token == "perft")
+        {
             iss >> depth;
             perftTest(depth);
+            return;
+        }
+        else if (token == "perftnnue")
+        {
+            iss >> depth;
+
+            std::string filename = "perft_nnue_d" + std::to_string(depth) + "_"
+                                + std::to_string(getCurrTime()) + ".csv";
+
+            long long start = getCurrTime();
+            perftEvalToCSV(depth, filename);
+            long long elapsed = getCurrTime() - start;
+
+            std::cout << "info string wrote " << filename
+                    << " (" << elapsed << " ms)" << std::endl;
             return;
         }
         else if (token == "movetime")
@@ -246,6 +264,7 @@ void UCI()
                 continue;
             }
             makeMove(move);
+            resetNNUEAccumulator();
             board->print();
 
             // engine move
@@ -268,6 +287,7 @@ void UCI()
             if (engineMove)
             {
                 makeMove(engineMove);
+                resetNNUEAccumulator(); 
                 board->print();
             }
             else
@@ -278,6 +298,7 @@ void UCI()
         else if (command == "undo")
         {
             takeMove();
+            resetNNUEAccumulator();
         }
         else if (command == "book")
         {

@@ -86,15 +86,17 @@ void move::removePiece(int sq)
 }
 
 
-int takeMove() {
+int takeMove(bool trackNNUE)
+{
     if (board->ply == 0) {
         return 0;
     }
 
-    recordingDirty = false;
-    nnuePop();
+    if (trackNNUE) nnuePop();
 
-    MoveInfo *moveInfo = board->popMoveFromHistory(); 
+    recordingDirty = false;
+
+    MoveInfo *moveInfo = board->popMoveFromHistory();
     if (board->enPassantSq != SQ_NONE) {
         hashEnPassant();
     }
@@ -117,25 +119,20 @@ int takeMove() {
     const int to = move::getTo(move);
 
     if (move::isEnPassant(move)) {
-        if (board->side == WHITE) {
+        if (board->side == WHITE)
             move::addPiece(to - 8, PIECE_BP);
-        }
-        else {
+        else
             move::addPiece(to + 8, PIECE_WP);
-        }
     }
     else if (move::isCastle(move)) {
         switch (to) {
             case SQ_G1: move::movePiece(SQ_F1, SQ_H1); break;
             case SQ_C1: move::movePiece(SQ_D1, SQ_A1); break;
-
             case SQ_G8: move::movePiece(SQ_F8, SQ_H8); break;
             case SQ_C8: move::movePiece(SQ_D8, SQ_A8); break;
-
             default: break;
         }
     }
-
 
     move::movePiece(to, from);
     if (move::getCapturedPiece(move) != 0) {
@@ -150,31 +147,21 @@ int takeMove() {
 }
 
 
-
-bool makeMove(int move)
+bool makeMove(int move, bool trackNNUE)
 {
     if (!move)
-    {
         return false;
-    }
 
     const int from = move::getFrom(move);
     const int to = move::getTo(move);
     const int piece = move::getPiece(move);
     const int side = board->side;
 
-    // Reserve dirty[0] for the moving piece's own from->to, exactly like
-    // Stockfish's Position::do_move (dp.dirty_num = 1 up front; slot 0
-    // is always the actually-moving piece — the king for castling too,
-    // since our move encoding already stores the king's real destination
-    // in `to`, unlike Stockfish's Chess960 "king captures rook" encoding
-    // which needs a special detour). Everything else (captures,
-    // castling's rook, promotions) appends starting at slot 1.
     pendingDP.dirty_num = 1;
     pendingDP.piece[0]  = Stockfish::toSFPiece(piece);
     pendingDP.from[0]   = (Stockfish::Square)from;
     pendingDP.to[0]     = (Stockfish::Square)to;
-    recordingDirty = true; // todo true
+    recordingDirty = true;
 
     board->pushMoveToHistory(move);
 
@@ -216,17 +203,8 @@ bool makeMove(int move)
 
     if (move::getPromotionPiece(move) != 0)
     {
-        // Promotion is never a king move. If there's no capture, dirty_num
-        // is currently 1 (just the bogus reserved slot-0 "pawn moved"
-        // entry from the top of this function) — discard it entirely. If
-        // there IS a capture, dirty_num is currently 2 (reserved slot 0,
-        // plus the capture removal appended just above) — keep the capture
-        // entry but discard the bogus slot 0 by shifting it down.
         if (move::getCapturedPiece(move) != 0)
         {
-            // Overwrite the bogus reserved slot[0] with the capture entry
-            // that's currently sitting in slot[1], then continue appending
-            // from slot[1] onward.
             pendingDP.piece[0] = pendingDP.piece[1];
             pendingDP.from[0]  = pendingDP.from[1];
             pendingDP.to[0]    = pendingDP.to[1];
@@ -242,12 +220,9 @@ bool makeMove(int move)
     }
     else
     {
-        // The piece's own from->to already occupies dirty[0] (reserved
-        // above) — perform the raw board mutation without letting
-        // move::movePiece append a duplicate entry.
         recordingDirty = false;
         move::movePiece(from, to);
-        recordingDirty = true; // todo true
+        recordingDirty = true;
 
         if (move::isCastle(move))
         {
@@ -266,13 +241,14 @@ bool makeMove(int move)
     hashSide();
 
     recordingDirty = false;
-    nnuePush();
+
+    if (trackNNUE) nnuePush();
 
     int kingOnSq = __builtin_ctzll(bitboard->pieces[Kings[side]]);
 
     if (isUnderAttack(kingOnSq, board->side))
     {
-        takeMove();
+        takeMove(trackNNUE);   // same flag → push/pop stay balanced
         return false;
     }
 
@@ -281,7 +257,6 @@ bool makeMove(int move)
 
     return true;
 }
-
 
 void makeNullMove() {
     if (board->checkSq != SQ_NONE)  return;

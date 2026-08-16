@@ -128,7 +128,7 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
 {
     if (depth <= 0)
     {
-        return quiescence(alpha, beta);
+        return quiescence(alpha, beta, 0);
     }
 
     if ((searchController->nodes % 2048) == 0)
@@ -224,7 +224,7 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
     {
         swapWithBest(i, moveList);
         int move = moveList.moves[i].move;
-        if (makeMove(move) == false) continue;
+        if (makeMove(move, true) == false) continue;
         legalMoves++;
         int nodePly = searchController->ply;   // capture ply BEFORE recursing
         searchController->ply++;
@@ -260,7 +260,7 @@ int alphaBeta(int alpha, int beta, int depth, bool doNull)
 
         // ===== End LMR =====
 
-        takeMove();
+        takeMove(true);
         searchController->ply--;
 
         if (searchController->stopped)
@@ -378,14 +378,14 @@ int quiescence(int alpha, int beta, int checkPly)
             moveList.moves[i].score < SCORE_CAPTURE)
             continue;
 
-        if (makeMove(move) == false)
+        if (makeMove(move, true) == false)
             continue;
         legalMove++;
         searchController->ply++;
 
         score = -quiescence(-beta, -alpha, expandFull ? checkPly + 1 : 0);
 
-        takeMove();
+        takeMove(true);
         searchController->ply--;
 
         if (searchController->stopped)

@@ -55,7 +55,7 @@ namespace move {
 
 }
 
-bool makeMove(int move);
-int takeMove();
+bool makeMove(int move, bool trackNNUE = false);
+int  takeMove(bool trackNNUE = false);
 void makeNullMove();
 int takeNullMove();
