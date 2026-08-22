@@ -25,6 +25,82 @@ static std::unique_ptr<NNUE::AccumulatorCaches> caches;
 static NNUE::AccumulatorStack  accumulatorStack;
 static SF::Position            nnuePos;
 
+void revertNNUE() {
+    accumulatorStack.pop();
+}
+
+void updateNNUE(
+    int  side,              // captured BEFORE doMove flips it
+    int  piece,
+    int  from,
+    int  to,
+    int  capture_piece,
+    int  promotion_piece,
+    bool is_castling,
+    bool is_enpassant
+){
+    Stockfish::DirtyPiece dp;
+    dp.dirty_num = 1;
+
+    const bool isCaptured  = capture_piece   != 0;
+    const bool isPromotion = promotion_piece != 0;
+
+    if (is_castling)
+    {
+        Stockfish::Square rookfrom = SF::SQ_NONE;
+        Stockfish::Square rookto   = SF::SQ_NONE;
+
+        switch ((Stockfish::Square)to)
+        {
+            case SF::SQ_G1: rookfrom = SF::SQ_H1; rookto = SF::SQ_F1; break;
+            case SF::SQ_C1: rookfrom = SF::SQ_A1; rookto = SF::SQ_D1; break;
+            case SF::SQ_G8: rookfrom = SF::SQ_H8; rookto = SF::SQ_F8; break;
+            case SF::SQ_C8: rookfrom = SF::SQ_A8; rookto = SF::SQ_D8; break;
+            default: break;
+        }
+
+        dp.piece[0]  = side == WHITE ? SF::W_KING : SF::B_KING;
+        dp.from[0]   = (Stockfish::Square)from;
+        dp.to[0]     = (Stockfish::Square)to;
+
+        dp.piece[1]  = side == WHITE ? SF::W_ROOK : SF::B_ROOK;
+        dp.from[1]   = rookfrom;
+        dp.to[1]     = rookto;
+        dp.dirty_num = 2;
+    }
+    else
+    {
+        if (isCaptured || is_enpassant)
+        {
+            const Stockfish::Square capSq = is_enpassant
+                ? (Stockfish::Square)(side == WHITE ? to - 8 : to + 8)
+                : (Stockfish::Square)to;
+
+            dp.dirty_num = 2;
+            dp.piece[1]  = is_enpassant
+                ? (side == WHITE ? SF::B_PAWN : SF::W_PAWN)   // e.p. always captures the opposite pawn
+                : (Stockfish::Piece)capture_piece;
+            dp.from[1]   = capSq;
+            dp.to[1]     = SF::SQ_NONE;
+        }
+
+        dp.piece[0] = (Stockfish::Piece)piece;
+        dp.from[0]  = (Stockfish::Square)from;
+        dp.to[0]    = (Stockfish::Square)to;
+
+        if (isPromotion)
+        {
+            dp.to[0]               = SF::SQ_NONE;
+            dp.piece[dp.dirty_num] = (Stockfish::Piece)promotion_piece;
+            dp.from[dp.dirty_num]  = SF::SQ_NONE;
+            dp.to[dp.dirty_num]    = (Stockfish::Square)to;
+            dp.dirty_num++;
+        }
+    }
+
+    accumulatorStack.push(dp);
+}
+
 void nnuePush()
 {
     accumulatorStack.push(pendingDP);

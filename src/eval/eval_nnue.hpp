@@ -23,3 +23,15 @@ int eval_trace();      // replacement for evalPosition()
 // eval_nnue.hpp
 void nnuePush();
 void nnuePop();
+
+void revertNNUE();
+void updateNNUE(
+    int  side,              
+    int  piece,
+    int  from,
+    int  to,
+    int  capture_piece,
+    int  promotion_piece,
+    bool is_castling,
+    bool is_enpassant
+);

@@ -2,10 +2,10 @@
 
   <img src="/assets/chanakya-logo.png" alt="Chanakya logo" width="128" height="128" />
 
-  <h3>Chanakya (~2548 ELO)</h3>
+  <h3>Chanakya (~3095 ELO)</h3>
 
   <p>
-    A Open Source lightweight <strong>chess engine</strong> written in C++
+    A Open Source lightweight <strong>chess engine</strong> written in C++, powered by an NNUE evaluation
   </p>
 
   <p align="center">
@@ -16,7 +16,8 @@
   <p align="center">
     <img alt="license" src="https://img.shields.io/badge/LICENSE-GPL--3.0-38d430?style=for-the-badge" />
     <img alt="language" src="https://img.shields.io/badge/LANGUAGE-C%2B%2B-0078d4?style=for-the-badge&logo=cplusplus&logoColor=white" />
-    <img alt="elo" src="https://img.shields.io/badge/ELO-2548±16-00a2ff?style=for-the-badge" />
+    <img alt="elo" src="https://img.shields.io/badge/ELO-3095±10.9-00a2ff?style=for-the-badge" />
+    <img alt="nnue" src="https://img.shields.io/badge/EVAL-NNUE-e91e63?style=for-the-badge" />
     <img alt="uci" src="https://img.shields.io/badge/UCI-COMPATIBLE-38d430?style=for-the-badge" />
   </p>
 
@@ -71,12 +72,10 @@
 - History Heuristic + aging
 
 **Evaluation**
-- Piece square table
-- Mobility
-- Pawn Structure (isolated, passed, doubled, support)
-- Rook-bonus (open file, 7th rank)
-- Bishop pair
-- King Safety (pawn shield, storm, zone attacks)
+- NNUE (HalfKAv2_hm features), ported from Stockfish 17.1's incremental network architecture
+- Incremental accumulator updates (add/remove piece, no full refresh on most moves)
+- AVX2-accelerated feature transformer and affine layers
+- Legacy classical piece-square/mobility/king-safety eval retained as a fallback path
 
 ## Installation 
 
@@ -106,23 +105,22 @@ make
 
 Chanakya has been benchmarked at approximately:
 
-**⭐ ~2548 Elo (± 16)** — 1000 games, 60+0.6 time control, using
-cutechess-cli and Ordo's Bayesian anchored rating calculation against
-Stockfish 18 throttled to 2548 Elo.
+**⭐ ~3095 Elo (± 10.9)** — using
+cutechess-cli and Ordo's Bayesian anchored rating calculation, incremental
+adoption of Stockfish 17.1's NNUE evaluation against Stockfish 17.1.
 
 | Metric | Value |
 |--------|-------|
-| Rating | **2548.4 Elo** |
-| Error margin (95% CI) | ± 16.7 |
-| Games played | 1,441 |
-| Opponent | Stockfish 18 @ 2600 Elo |
-| Time control | 60+0.6 |
+| Rating | **3095 Elo** |
+| Error margin (95% CI) | ± 10.9 |
+| Opponent | Stockfish 17.1 |
 | Rating method | Ordo Bayesian estimation |
+| Evaluation | NNUE (Stockfish 17.1-derived, HalfKAv2_hm) |
 
-White advantage = 29.17 ± 8.89 &nbsp;·&nbsp; Draw rate (equal opponents) = 6.76% ± 0.68
-
-
-
+> Previous classical-eval version (piece-square tables + hand-tuned
+> heuristics) rated ~2548 Elo (± 16) against Stockfish 18 throttled to 2548.
+> The jump to ~3095 reflects the switch from the classical evaluation to
+> the NNUE evaluation described below.
 
 ## Supported Commands
 
@@ -140,6 +138,7 @@ White advantage = 29.17 ± 8.89 &nbsp;·&nbsp; Draw rate (equal opponents) = 6.7
 |--------|------|---------|-------------|
 | `Hash` | Spin | `16` MB | Size of the transposition table. |
 | `UseBook` | Check | `false` | Enable or disable the Polyglot opening book. |
+| `Use NNUE` | Check | `true` | Toggle between NNUE and the legacy classical evaluation. |
 
 ## What You Can Contribute
 
@@ -175,14 +174,18 @@ change before writing code.
 - SEE (Static Exchange Evaluation)
 
 **Evaluation**
-- Piece-square tables for all pieces
-- Mobility (binary midgame/endgame switch, not tapered — see
-  [`ARCHITECTURE.md` §8](ARCHITECTURE.md#8-evaluation-evalevaluationcpp))
-- Pawn structure (isolated, passed, doubled, support)
-- Rook-specific bonuses (open files, support, 7th rank)
-- King safety (pawn shield, storm, zone attacks)
-- Bishop pair
-- Material-based draw detection
+- NNUE evaluation adopted from Stockfish 17.1 (HalfKAv2_hm feature set,
+  incremental accumulator updates, AVX2-accelerated feature transformer and
+  affine layers)
+- Legacy classical evaluation retained as a fallback/reference path:
+  - Piece-square tables for all pieces
+  - Mobility (binary midgame/endgame switch, not tapered — see
+    [`ARCHITECTURE.md` §8](ARCHITECTURE.md#8-evaluation-evalevaluationcpp))
+  - Pawn structure (isolated, passed, doubled, support)
+  - Rook-specific bonuses (open files, support, 7th rank)
+  - King safety (pawn shield, storm, zone attacks)
+  - Bishop pair
+  - Material-based draw detection
 
 ### What You Can Contribute
 
@@ -211,21 +214,15 @@ code to work around, just a clean slot to fill.
 | TT Hit Statistics | Tuning/debugging visibility |
 | 2-Entry TT Slots | Better replacement behavior |
 
-**3. Evaluation**
+**3. Evaluation / NNUE**
 
 | Feature | Expected Impact |
 |---|---|
-| Texel / SPSA Tuning Framework | Optimize all PSTs and constants at once |
-| Tapered (phase-interpolated) Eval | Smoother midgame→endgame transition |
-| Connected Passed Pawns | Stronger endgame play |
-| King Tropism | Better king safety |
-| Outpost Squares | Better piece placement |
-| Pawn Chains / Backward Pawns | Pawn-structure refinement |
-| Trapped Piece Penalty | Avoid bad trades |
-| Space Advantage | Positional control |
-| King Activity (endgame) | Better king usage in the endgame |
-| Bishop-Pair Opposite-Color Check | More accurate bishop-pair bonus |
-| Endgame Opposition | Pawn endgame precision |
+| Own-data NNUE retraining (move beyond ported Stockfish 17.1 weights) | Independent strength gains, less coupling to upstream SF weights |
+| Larger/deeper network architecture experiments | Potential further Elo gains at higher NPS cost |
+| Further SIMD tuning (AVX-512 paths) | Additional NPS on supporting hardware |
+| NNUE + classical eval blending for endgames | Better endgame precision |
+| Texel / SPSA tuning of any remaining classical terms | Optimize residual hand-tuned constants |
 
 **4. Move Ordering & Generation**
 
@@ -247,9 +244,9 @@ code to work around, just a clean slot to fill.
 | Benchmark Mode | Standardized performance testing |
 
 **Suggested priority order**, if you're not sure where to start:
-1. PVS + Aspiration Windows
-2. SEE
-3. Tapered evaluation
+1. Own-data NNUE retraining
+2. PVS + Aspiration Windows
+3. SEE
 4. Lazy SMP (4 cores)
 5. TT improvements (prefetch, quiescence probing)
 
@@ -313,7 +310,7 @@ $matchArgs = @(
 & $CUTECHESS $matchArgs 2>&1 | Tee-Object -FilePath "chanakya_selfplay.txt"
 
 # Rate the result:
-# .\ordo.exe -a 2548 -A "SF-2548" -p chanakya_selfplay.pgn -o chanakya_selfplay_rating.txt -W -s 1000 -D
+# .\ordo.exe -a 3095 -A "SF-17.1" -p chanakya_selfplay.pgn -o chanakya_selfplay_rating.txt -W -s 1000 -D
 ```
 
 If you're proposing a search or eval change, run your build against the
@@ -330,6 +327,7 @@ Chanakya wouldn't exist without the chess programming community's tradition of t
 - **[Harvard CS50's AI with Python](https://www.youtube.com/watch?v=5NgNicANyqM)** — Introduced me to minimax and adversarial search through Tic-Tac-Toe.
 - **[VICE](https://www.youtube.com/playlist?list=PLZ1QII7yudbc-Ky058TEaOstZHVbT-2hg)** (Bluefever Software) — Taught the fundamentals of board representation, move generation, and search.
 - **[BBC](https://www.youtube.com/playlist?list=PLmN0neTso3Jxh8ZIylk74JpwfiWNI76Cs)** (Bit-Board Chess, by Code Monkey King) — Introduced bitboards, magic bitboards, and efficient attack generation.
+- **[Stockfish](https://github.com/official-stockfish/Stockfish)** — Source of the NNUE architecture and training approach that Chanakya's evaluation is ported from.
 - **[cutechess](https://github.com/cutechess/cutechess)** — Used for engine testing, self-play, and benchmark matches.
 - **[Ordo](https://github.com/michiguel/Ordo)** — Used to estimate Elo ratings from match results using Bayesian methods.
 
