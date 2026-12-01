@@ -4,6 +4,7 @@
 #include "core/bitboard.hpp"
 #include "core/zobristKeys.hpp"
 #include "search/transpositionTable.hpp"
+#include <algorithm>
 #include <iostream>
 #include <iomanip>
 
@@ -15,9 +16,24 @@ Board::Board()
     reset();
 }
 
+// Drop the oldest entries so only the last `keep` plies remain. Order is
+// preserved, so pending takeMove() calls (at most one search line deep) still
+// pop the right entries; only the fullmove counter of getFen() is affected.
+void Board::trimHistory(int keep)
+{
+    if (ply <= keep)
+        return;
+    std::copy(history + (ply - keep), history + ply, history);
+    ply = keep;
+}
+
 void Board::pushMoveToHistory(int move)
 {
-    history[ply].fiftyMove = this->fiftyMove;
+    // Very long games (> MAX_GAME_PLY plies incl. the search line) used to
+    // write past the end of history[] and crash the engine.
+    if (ply >= MAX_GAME_PLY)
+        trimHistory(HISTORY_KEEP);
+
     history[ply].fiftyMove = this->fiftyMove;
     history[ply].positionKey = this->positionKey;
     history[ply].enPassantSq = this->enPassantSq;

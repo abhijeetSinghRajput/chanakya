@@ -16,6 +16,7 @@ SearchController *searchController = new SearchController;
 
 SearchController::SearchController()
 {
+    stopped = false;
     this->clear();
 }
 
@@ -47,11 +48,32 @@ void SearchController::clear()
     }
     
     ply = 0;
+    rootDepth = 0;
     nodes = 0;
     fh = 0;
     fhf = 0;
-    stopped = false;
+    // `stopped` is deliberately NOT reset here: clear() runs on the search
+    // thread, and resetting it would swallow a "stop" that arrived before the
+    // thread started. handleSearch() resets it before spawning the thread.
     useBook = false;
+}
+
+// First legal move at the root (0 if mated/stalemated). Used as a fallback so
+// we never answer with an empty "bestmove" when the search is cut short.
+static int firstLegalMove()
+{
+    MoveList moveList;
+    generateMoves(moveList);
+    for (int i = 0; i < moveList.count; ++i)
+    {
+        int move = moveList.moves[i].move;
+        if (makeMove(move))
+        {
+            takeMove();
+            return move;
+        }
+    }
+    return 0;
 }
 
 int searchPosition()
@@ -74,13 +96,24 @@ int searchPosition()
     }
 
     searchController->clear();
+
+    bestMove = firstLegalMove();
+    if (!bestMove)
+    {
+        // No legal move at the root (checkmate / stalemate): UCI null move.
+        std::cout << "bestmove 0000" << std::endl;
+        return 0;
+    }
+
     for (depth = 1; depth <= searchController->depth; ++depth)
     {
+        searchController->rootDepth = depth;
         bestScore = alphaBeta(-AB_BOUND, AB_BOUND, depth, true);
         if (searchController->stopped)
             break;
 
-        bestMove = transpositionTable->getMove();
+        if (int ttMove = transpositionTable->getMove())
+            bestMove = ttMove;
         if (depth != 1 && searchController->fh)
         {
             ordering = (searchController->fhf / searchController->fh) * 100;
@@ -411,7 +444,11 @@ int quiescence(int alpha, int beta, int checkPly)
 
 void checkTimeUp()
 {
-    if (searchController->timeSet && getCurrTime() > searchController->stopTime)
+    // Never let the clock abort the depth-1 iteration: it takes well under a
+    // millisecond and guarantees a searched move even when the time budget is
+    // already gone (tiny clocks, or the OS stalling the process).
+    if (searchController->timeSet && searchController->rootDepth > 1 &&
+        getCurrTime() > searchController->stopTime)
     {
         searchController->stopped = true;
     }

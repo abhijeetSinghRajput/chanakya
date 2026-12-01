@@ -21,10 +21,11 @@ public:
     int pieceCount[13];
     int material[2];
     U64 positionKey = 0;
-    MoveInfo history[1024];
+    MoveInfo history[MAX_GAME_PLY];
 
     Board();
     void pushMoveToHistory(int move);
+    void trimHistory(int keep);
     MoveInfo *popMoveFromHistory();
 
     void parseFen(std::string &fen);

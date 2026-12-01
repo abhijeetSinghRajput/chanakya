@@ -1,4 +1,5 @@
 // uci.cpp
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 #include <vector>
@@ -64,6 +65,9 @@ void handlePosition(std::istringstream &iss)
 void handleSearch(std::istringstream &iss)
 {
     int depth = MAX_DEPTH, time = 0, inc = 0, movetime = 0, movestogo = 30;
+    // Track whether a limit was *given*, not whether it is non-zero:
+    // "go wtime 0" / "go movetime 0" used to mean "search forever".
+    bool clockGiven = false, movetimeGiven = false;
     std::string token;
 
     while (iss >> token)
@@ -92,13 +96,22 @@ void handleSearch(std::istringstream &iss)
             return;
         }
         else if (token == "movetime")
+        {
             iss >> movetime;
+            movetimeGiven = true;
+        }
         else if (token == "movestogo")
             iss >> movestogo;
         else if (board->side == WHITE && token == "wtime")
+        {
             iss >> time;
+            clockGiven = true;
+        }
         else if (board->side == BLACK && token == "btime")
+        {
             iss >> time;
+            clockGiven = true;
+        }
         else if (board->side == WHITE && token == "winc")
             iss >> inc;
         else if (board->side == BLACK && token == "binc")
@@ -108,15 +121,20 @@ void handleSearch(std::istringstream &iss)
     searchController->depth = depth;
     searchController->startTime = getCurrTime();
 
-    if (movetime > 0)
+    if (movetimeGiven)
     {
         searchController->timeSet = true;
-        time = movetime;
+        time = std::max(movetime, 1);
+    }
+    else if (!clockGiven)
+    {
+        // "go depth N" / "go infinite": no time limit.
+        searchController->timeSet = false;
     }
     else
     {
         time += inc;
-        searchController->timeSet = static_cast<bool>(time);
+        searchController->timeSet = true;
 
         if (movestogo <= 0)
         {
@@ -146,8 +164,10 @@ void handleSearch(std::istringstream &iss)
     {
         searchController->stopped = true;
         searchThread.join();
-        searchController->stopped = false;
     }
+    // Reset here, on the UCI thread, before the search thread exists, so a
+    // "stop" sent right after "go" can never be lost.
+    searchController->stopped = false;
 
     searchController->stopTime = searchController->startTime + time;
     searchThread = std::thread(searchPosition);

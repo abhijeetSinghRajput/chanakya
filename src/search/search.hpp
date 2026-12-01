@@ -21,6 +21,7 @@ public:
 	float fhf;
 	bool useBook;
     int ply;
+    int rootDepth;               // iteration currently being searched
     int killers[MAX_DEPTH][2];   // killer[ply][0/1];
     int history[13][64]; // history[piece][toSq]
 	int counterMoves[64][64]; // counterMoves[from_sq][to_sq]

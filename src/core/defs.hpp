@@ -23,6 +23,11 @@ extern const int CASTLE_PERMISSION[];
 extern const int MIRROR_64[];
 
 constexpr int MAX_DEPTH = 64;
+// Size of Board::history. A game longer than this is not an error: the oldest
+// entries are dropped (see Board::trimHistory), keeping HISTORY_KEEP plies,
+// which covers the 50-move repetition window plus the deepest search line.
+constexpr int MAX_GAME_PLY = 1024;
+constexpr int HISTORY_KEEP = 256;
 constexpr int INFINITE = 32000;
 constexpr int AB_BOUND = 30000;
 constexpr int MATE = (AB_BOUND - MAX_DEPTH);  
